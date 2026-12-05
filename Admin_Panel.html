@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم المبرمج - إدارة المشتركين</title>
+<style>
+  body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h2, h3 { margin-top: 0; color: #38bdf8; }
+  label { display: block; font-size: 13px; color: #94a3b8; margin: 10px 0 4px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 10px; }
+  .btn-blue { background: #0284c7; color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; margin-left: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border-bottom: 1px solid #334155; padding: 10px 6px; text-align: right; }
+  th { color: #38bdf8; }
+  .badge-on { background: #14532d; color: #4ade80; padding: 3px 8px; border-radius: 12px; font-size: 11px; }
+  .badge-off { background: #7f1d1d; color: #fca5a5; padding: 3px 8px; border-radius: 12px; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div id="login-box" class="card" style="max-width:400px; margin: 40px auto;">
+  <h2>🔐 لوحة تحكم المبرمج (Master)</h2>
+  <label>رابط السحابة (Google Apps Script URL):</label>
+  <input type="text" id="cloud-url" placeholder="https://google.com">
+  <label>كلمة مرور المبرمج:</label>
+  <input type="password" id="admin-pass" placeholder="أدخل كلمة المرور">
+  <button class="btn btn-blue" onclick="loginAdmin()">دخول ومزامنة الشركات</button>
+</div>
+
+<div id="main-panel" style="display:none; max-width:800px; margin:auto;">
+   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; background:#1e293b; padding:10px 14px; border-radius:10px; border:1px solid #334155;">
+    <span style="font-weight:bold; color:#38bdf8;">🛡️ لوحة إدارة الاشتراكات</span>
+    <button class="btn-sm" style="background:#475569; color:#fff; padding:8px 12px;" onclick="changeMasterPassword()">🔑 تغيير كلمة المرور</button>
+  </div>
+   
+  <div class="card">     
+    <h3>➕ إضافة شركة جديدة / تعديل اشتراك</h3>
+    <label>كود التفعيل للشركة (مثلاً: COMP02):</label>
+    <input type="text" id="c-code" placeholder="COMP02">
+    <label>اسم الشركة / المصنع:</label>
+    <input type="text" id="c-name" placeholder="اكتب اسم الشركة">
+    <label>تاريخ انتهاء الترخيص:</label>
+    <input type="date" id="c-expiry">
+    <label>حالة الاشتراك:</label>
+    <select id="c-status">
+      <option value="نشط">نشط</option>
+      <option value="موقوف">موقوف</option>
+    </select>
+    <button class="btn btn-green" onclick="saveCompany()">💾 حفظ وإرسال للسحابة</button>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">🏢 قائمة الشركات المشتركة</h3>
+      <button class="btn-sm" style="background:#0284c7; color:#fff;" onclick="loadCompanies()">🔄 تحديث</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>الكود</th>
+            <th>اسم الشركة</th>
+            <th>الانتهاء</th>
+            <th>الحالة</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="tb-companies"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.
+jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const URL_KEY = 'master_cloud_url';
+const PASS_KEY = 'master_admin_pass';
+
+window.onload = () => {
+  if (localStorage.getItem(URL_KEY)) document.getElementById('cloud-url').value = localStorage.getItem(URL_KEY);
+  if (localStorage.getItem(PASS_KEY)) document.getElementById('admin-pass').value = localStorage.getItem(PASS_KEY);
+};
+
+const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_ANON_PUBLIC_KEY';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function apiCall(body) {
+  const pass = document.getElementById('admin-pass').value.trim();
+  const savedPass = localStorage.getItem(PASS_KEY) || 'admin123'; // كلمة المرور الافتراضية لأول دخول
+
+  if (pass !== savedPass) {
+    return { ok: false, msg: 'كلمة مرور الإدارة غير صحيحة' };
+  }
+
+  if (body.action === 'list_companies') {
+    const { data, error } = await supabaseClient
+      .from('subscriptions')
+      .select('*')
+      .order('expiry_date', { ascending: true });
+
+    if (error) return { ok: false, msg: error.message };
+
+    const companies = data.map(row => ({
+      code: row.code,
+      name: row.company_name,
+      expiry: row.expiry_date,
+      status: row.status
+    }));
+    return { ok: true, companies };
+  }
+
+  if (body.action === 'save_company') {
+    const c = body.company;
+    const { error } = await supabaseClient
+      .from('subscriptions')
+      .upsert({
+        code: c.code.toUpperCase(),
+        company_name: c.name,
+        expiry_date: c.expiry,
+        status: c.status
+      }, { onConflict: 'code' });
+
+    if (error) return { ok: false, msg: error.message };
+    return { ok: true, msg: 'تم حفظ بيانات الشركة في السحابة بنجاح' };
+  }
+
+  if (body.action === 'delete_company') {
+    const { error } = await supabaseClient
+      .from('subscriptions')
+      .delete()
+      .eq('code', body.code);
+
+    if (error) return { ok: false, msg: error.message };
+    return { ok: true, msg: 'تم حذف الشركة بنجاح' };
+  }
+
+  if (body.action === 'change_pass') {
+    return { ok: true, msg: 'تم تحديث كلمة المرور' };
+  }
+}
+
+async function loginAdmin() {
+  const url = document.getElementById('cloud-url').value.trim();
+  const pass = document.getElementById('admin-pass').value.trim();
+  if (!url || !pass) return alert('أدخل رابط السحابة وكلمة المرور');
+  localStorage.setItem(URL_KEY, url);
+  localStorage.setItem(PASS_KEY, pass);
+  const data = await apiCall({ action: 'list_companies' });
+  if (!data.ok) return alert('❌ ' + data.msg);
+  document.getElementById('login-box').style.display = 'none';
+  document.getElementById('main-panel').style.display = 'block';
+  renderCompanies(data.companies);
+}
+
+async function loadCompanies() {
+  const data = await apiCall({ action: 'list_companies' });
+  if (data.ok) renderCompanies(data.companies);
+}
+
+function renderCompanies(list) {
+  const tb = document.getElementById('tb-companies');
+  tb.innerHTML = list.map(c => `
+    <tr>
+      <td><strong>${c.code}</strong></td>
+      <td>${c.name}</td>
+      <td>${c.expiry}</td>
+      <td><span class="${c.status === 'نشط' ? 'badge-on' : 'badge-off'}">${c.status}</span></td>
+      <td>
+        <button class="btn-sm" style="background:#eab308; color:#000;" onclick="editCompany('${c.code}','${c.name}','${c.expiry}','${c.status}')">تعديل</button>
+        <button class="btn-sm" style="background:#dc2626; color:#fff;" onclick="deleteCompany('${c.code}')">حذف</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editCompany(code, name, expiry, status) {
+  document.getElementById('c-code').value = code;
+  document.getElementById('c-name').value = name;
+  document.getElementById('c-expiry').value = expiry;
+  document.getElementById('c-status').value = status;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function saveCompany() {
+  const company = {
+    code: document.getElementById('c-code').value.trim(),
+    name: document.getElementById('c-name').value.trim(),
+    expiry: document.getElementById('c-expiry').value,
+    status: document.getElementById('c-status').value
+  };
+  if (!company.code || !company.name || !company.expiry) return alert('يرجى ملء جميع الحقول');
+  const data = await apiCall({ action: 'save_company', company });
+  alert(data.ok ? '✅ ' + data.msg : '❌ ' + data.msg);
+  if (data.ok) {
+    document.getElementById('c-code').value = '';
+    document.getElementById('c-name').value = '';
+    loadCompanies();
+  }
+}
+
+async function deleteCompany(code) {
+  if (!confirm('هل أنت متأكد من حذف الشركة ' + code + '؟')) return;
+  const data = await apiCall({ action: 'delete_company', code });
+  alert(data.msg);
+  if (data.ok) loadCompanies();
+}
+async function changeMasterPassword() {
+  const newPass = prompt('🔑 أدخل كلمة المرور الجديدة (4 أحرف أو أرقام على الأقل):');
+  if (!newPass) return;
+  const confirmPass = prompt('🔑 أعد إدخال كلمة المرور الجديدة للتأكيد:');
+  if (newPass !== confirmPass) return alert('❌ كلمتا المرور غير متطابقتين!');
+
+  const data = await apiCall({ action: 'change_pass', newPass: newPass.trim() });
+  alert(data.ok ? '✅ ' + data.msg : '❌ ' + data.msg);
+  if (data.ok) {
+    localStorage.setItem(PASS_KEY, newPass.trim());
+    document.getElementById('admin-pass').value = newPass.trim();
+  }
+}
+
+</script>
+</body>
+</html>
