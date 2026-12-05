@@ -88,8 +88,8 @@ window.onload = () => {
   if (localStorage.getItem(PASS_KEY)) document.getElementById('admin-pass').value = localStorage.getItem(PASS_KEY);
 };
 
-const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_ANON_PUBLIC_KEY';
+const SUPABASE_URL = 'https://zmbjbwtwsbqiuuhmxchk.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_lv_cV2_teZa_5PzG0LkVNw_fOBpimBm';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 async function apiCall(body) {
