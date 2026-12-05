@@ -85,7 +85,7 @@
 </div>
 
   <div style="display: flex; gap: 8px; align-items: center;">
-     <button id="home-btn" class="btn btn-success" style="padding: 6px 10px; font-size: 13px; display: none;" onclick="openPage('p-dash', document.querySelector('.sub-link'))">🏠 الرئيسية</button>
+     <button id="home-btn" class="btn btn-success" style="padding: 6px 10px; font-size: 13px; display: none;" onclick="openPage('p-home', document.querySelector('.sub-link'))">🏠 الرئيسية</button>
     <button class="btn btn-primary" style="padding: 6px 10px; font-size: 13px;" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰ القائمة</button>
 
 
@@ -103,7 +103,9 @@
     <p id="side-sub">نظام إدارة الموارد البشرية</p>
   </div>
 
-  <div class="nav-group">
+      <div class="nav-group"><button class="nav-btn" onclick="openPage('p-home', this)" style="background:#0284c7; color:#fff; font-weight:bold;"><span>🏠 الرئيسية (واجهة المصنع)</span></button></div>
+
+ <div class="nav-group">
     <button class="nav-btn open" onclick="toggleAcc(this)"><span>📊 لوحة القيادة والموظفين</span><span class="nav-arrow">▼</span></button>
     <div class="sub-menu open">
       <button class="sub-link active" onclick="openPage('p-dash', this)">التقرير التحليلي للفترة</button>
@@ -579,7 +581,8 @@ function toggleAcc(btn) {
 }
 
 function openPage(pageId, linkBtn) {
-  document.getElementById('home-btn').style.display = (pageId === 'p-dash') ? 'none' : 'inline-block';
+    document.getElementById('home-btn').style.display = (pageId === 'p-home') ? 'none' : 'inline-block';
+
 
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById(pageId).classList.add('active');
