@@ -968,7 +968,8 @@ if (compCode) {
       alert('Done!');
 
   };
-async function exportCustomEvaluation() {
+window.exportCustomEvaluation = async function() {
+
   const compCode = localStorage.getItem('hrpro_client_code');
   const fromDate = document.getElementById('eval-from')?.value;
   const toDate = document.getElementById('eval-to')?.value;
