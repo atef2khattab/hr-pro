@@ -354,6 +354,8 @@
     <label style="font-size:13px;">من: <input type="date" id="eval-from" style="padding:5px; border-radius:6px; border:1px solid #cbd5e1;"></label>
     <label style="font-size:13px;">إلى: <input type="date" id="eval-to" style="padding:5px; border-radius:6px; border:1px solid #cbd5e1;"></label>
     <button class="btn btn-primary" onclick="exportCustomEvaluation()">📊 استخراج تقرير البصمة (Excel)</button>
+      <button class="btn btn-secondary" onclick="printCustomEvaluationPDF()" style="background:#334155; color:#fff;">🖨️ طباعة تقرير البصمة (PDF)</button>
+ 
   </div>
 
 </div>
@@ -1014,6 +1016,72 @@ window.exportCustomEvaluation = async function() {
   link.download = `تقرير_البصمة_${compCode}_من_${fromDate}_الى_${toDate}.csv`;
   link.click();
 }
+window.printCustomEvaluationPDF = async function() {
+  const compCode = localStorage.getItem('hrpro_client_code');
+  const fromDate = document.getElementById('eval-from')?.value;
+  const toDate = document.getElementById('eval-to')?.value;
+
+  if (!compCode) return alert('يرجى تفعيل كود الشركة أولاً');
+  if (!fromDate || !toDate) return alert('يرجى تحديد تاريخ البداية (من) وتاريخ النهاية (إلى) أولاً');
+  if (fromDate > toDate) return alert('تاريخ البداية يجب أن يكون قبل تاريخ النهاية');
+
+  const { data, error } = await supabaseClient
+    .from('attendance_logs')
+    .select('*')
+    .eq('company_code', compCode)
+    .gte('log_date', fromDate)
+    .lte('log_date', toDate);
+
+  if (error) return alert('خطأ في جلب السجلات: ' + error.message);
+  if (!data || data.length === 0) return alert('0 records found for: ' + fromDate + ' to ' + toDate);
+
+  const summary = {};
+  data.forEach(row => {
+    if (!summary[row.emp_id]) {
+      summary[row.emp_id] = { code: row.emp_id, name: row.emp_name, totalDays: 0, onTime: 0, lateDays: 0, overtime: 0 };
+    }
+    summary[row.emp_id].totalDays += 1;
+    if (String(row.status).includes('منضبط')) summary[row.emp_id].onTime += 1;
+    else summary[row.emp_id].lateDays += 1;
+    summary[row.emp_id].overtime += (Number(row.overtime_hours) || 0);
+  });
+
+  const rowsHtml = Object.values(summary).map(s => {
+    const rate = s.totalDays > 0 ? Math.round((s.onTime / s.totalDays) * 100) : 0;
+    return `<tr>
+      <td>${s.code}</td>
+      <td>${s.name}</td>
+      <td>${s.totalDays}</td>
+      <td>${s.onTime}</td>
+      <td>${s.lateDays}</td>
+      <td>${s.overtime}</td>
+      <td><strong>${rate}%</strong></td>
+    </tr>`;
+  }).join('');
+
+  const compName = (typeof cfg !== 'undefined' && cfg.comp) ? cfg.comp : compCode;
+  const printWin = window.open('', '_blank');
+  printWin.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+    <title>تقرير البصمة - ${compName}</title>
+    <style>
+      body { font-family: Tahoma, Arial, sans-serif; padding: 20px; direction: rtl; }
+      h2, p { text-align: center; margin: 5px 0; }
+      table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+      th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+      th { background-color: #f1f5f9; }
+      .footer { margin-top: 30px; display: flex; justify-content: space-between; font-weight: bold; }
+    </style></head><body>
+    <h2>تقرير تقييم الحضور والانضباط</h2>
+    <p><strong>المنشأة:</strong> ${compName} | <strong>الفترة:</strong> من ${fromDate} إلى ${toDate}</p>
+    <table>
+      <thead><tr><th>الكود</th><th>اسم العامل</th><th>أيام الحضور</th><th>أيام الانضباط</th><th>أيام التأخير</th><th>ساعات الإضافي</th><th>نسبة الانضباط</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div class="footer"><span>توقيع مسؤول الموارد البشرية: ......................</span><span>اعتماد الإدارة: ......................</span></div>
+    <script>window.onload = function() { window.print(); };<\/script>
+  </body></html>`);
+  printWin.document.close();
+};
 
 
 
