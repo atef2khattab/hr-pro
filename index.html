@@ -348,7 +348,11 @@
     <!-- 6. سجل الحضور والإجازات -->
     <div id="p-leaves" class="page">
       <div class="card">
-        <h3 style="margin-top:0;">سجل الحضور وأرصدة الإجازات للفترة المختارة</h3>
+     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+  <h3 style="margin:0;">سجل الحضور وأرصدة الإجازات للفترة المختارة</h3>
+  <button class="btn btn-primary" onclick="exportAnnualEvaluation()">📊 تقرير التقييم السنوي (Excel)</button>
+</div>
+
         <div class="table-wrap">
           <table>
             <thead><tr><th>الكود</th><th>الاسم</th><th>أيام الحضور</th><th>سنوية</th><th>عارضة</th><th>غياب</th><th>الرصيد المتبقي</th></tr></thead>
@@ -919,6 +923,28 @@ function processFingerprint() {
       }
     });
 
+const compCode = localStorage.getItem('hrpro_client_code');
+if (compCode) {
+  const rowsToSave = Object.values(grouped).map(item => {
+    const emp = emps.find(x => String(x.code).trim() === item.code);
+    const dParts = String(item.dateVal).split('/');
+    const isoDate = dParts.length === 3 ? `${dParts[2]}-${dParts[1].padStart(2,'0')}-${dParts[0].padStart(2,'0')}` : new Date().toISOString().slice(0,10);
+    return {
+      company_code: compCode,
+      emp_id: String(item.code),
+      emp_name: emp ? emp.name : (item.sheetName || 'غير مسجل'),
+      log_date: isoDate,
+      time_in: item.timeIn || '',
+      time_out: item.timeOut || '',
+      status: (item.lateVal && item.lateVal !== '0' && item.lateVal !== '00:00') ? `تأخير (${item.lateVal})` : (item.timeIn > '08:05' ? 'حضور متأخر' : 'منضبط'),
+      overtime_hours: parseFloat(item.permVal) || 0
+    };
+  });
+  supabaseClient.from('attendance_logs').insert(rowsToSave).then(({ error }) => {
+    if (error) console.error('Cloud log error:', error.message);
+  });
+}
+
     Object.keys(empDays).forEach(c => {
       const rec = getMonthRecord(c);
       rec.pres = empDays[c];
@@ -934,6 +960,44 @@ function processFingerprint() {
     renderAll();
     alert(`✅ تم سحب وعرض حركات البصمة بنجاح (بعد دمج البصمات المكررة)!`);
   };
+async function exportAnnualEvaluation() {
+  const compCode = localStorage.getItem('hrpro_client_code');
+  const year = document.getElementById('sel-year')?.value || new Date().getFullYear();
+  if (!compCode) return alert('يرجى تفعيل كود الشركة أولاً');
+
+  const { data, error } = await supabaseClient
+    .from('attendance_logs')
+    .select('*')
+    .eq('company_code', compCode)
+    .gte('log_date', `${year}-01-01`)
+    .lte('log_date', `${year}-12-31`);
+
+  if (error) return alert('خطأ في جلب سجل السنة: ' + error.message);
+  if (!data || data.length === 0) return alert(`لا توجد بصمات مسجلة في السحابة لعام ${year} حتى الآن.`);
+
+  const summary = {};
+  data.forEach(row => {
+    if (!summary[row.emp_id]) {
+      summary[row.emp_id] = { code: row.emp_id, name: row.emp_name, totalDays: 0, onTime: 0, lateDays: 0, overtime: 0 };
+    }
+    summary[row.emp_id].totalDays += 1;
+    if (String(row.status).includes('منضبط')) summary[row.emp_id].onTime += 1;
+    else summary[row.emp_id].lateDays += 1;
+    summary[row.emp_id].overtime += (Number(row.overtime_hours) || 0);
+  });
+
+  let csv = '\uFEFFكود العامل,اسم العامل,إجمالي أيام الحضور,أيام الانضباط,أيام التأخير,إجمالي ساعات الإضافي,نسبة الانضباط %\n';
+  Object.values(summary).forEach(s => {
+    const rate = s.totalDays > 0 ? Math.round((s.onTime / s.totalDays) * 100) : 0;
+    csv += `"${s.code}","${s.name}",${s.totalDays},${s.onTime},${s.lateDays},${s.overtime},${rate}%\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `تقرير_التقييم_السنوي_${compCode}_${year}.csv`;
+  link.click();
+}
 
 
 
