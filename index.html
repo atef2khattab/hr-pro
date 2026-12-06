@@ -153,6 +153,7 @@
 <button class="sub-link" onclick="openPage('p-payslip', this)">🧾 مفردات المرتب (Payslip)</button>
 <button class="sub-link" onclick="openPage('p-analytics', this)">📈 لوحة التحليلات الإحصائية</button>
 <button class="sub-link" onclick="openPage('p-ess', this)">👤 بوابة الخدمة الذاتية للموظف</button>
+<button id="admin-lock-btn" class="sub-link" style="background:#475569; color:#fff; margin-top:8px;" onclick="toggleAdminLock()">🔒 وضع بوابة الموظف (قفل الإدارة)</button>
       
         <button class="sub-link" onclick="openPage('p-docs-status', this)">📋 تقرير موقف مسوغات التعيين</button>
       </div>
@@ -625,6 +626,8 @@
 
     <!-- جدول توزيع العمالة والتكلفة حسب الإدارات -->
     <h4 style="margin-bottom: 10px;">توزيع القوى العاملة وتكلفة الرواتب حسب الإدارات</h4>
+<button class="btn btn-primary" style="background:#16a34a; margin-bottom:10px;" onclick="exportTableToExcel('analytics-dept-body', 'تحليل_الادارات_والرواتب')">📥 تصدير Excel</button>
+        
     <div class="table-wrap">
       <table>
         <thead>
@@ -721,6 +724,8 @@
         <button onclick="addNewLeave()" class="btn btn-primary" style="width: 100%;">➕ تقديم الطلب</button>
       </div>
     </div>
+<button class="btn btn-primary" style="background:#16a34a; margin-bottom:10px;" onclick="exportTableToExcel('leaves-records-body', 'سجل_الاجازات_والاذونات')">📥 تصدير Excel</button>
+
 
     <div class="table-wrap">
       <table>
@@ -740,7 +745,6 @@
       </table>
     </div>
   </div>
-</div>
     
 <!-- صفحة إدارة العُهد والأصول -->
 <div id="p-assets" class="page">
@@ -772,6 +776,8 @@
         <button onclick="addNewAsset()" class="btn btn-primary" style="width: 100%;">➕ تسليم عُهدة</button>
       </div>
     </div>
+<button class="btn btn-primary" style="background:#16a34a; margin-bottom:10px;" onclick="exportTableToExcel('assets-records-body', 'سجل_العهد_والاصول')">📥 تصدير Excel</button>
+
 
     <div class="table-wrap">
       <table>
@@ -819,6 +825,7 @@
         <button onclick="addNewLoan()" class="btn btn-primary" style="width: 100%;">➕ اعتماد السلفة</button>
       </div>
     </div>
+<button class="btn btn-primary" style="background:#16a34a; margin-bottom:10px;" onclick="exportTableToExcel('loans-records-body', 'سجل_السلف_والاقساط')">📥 تصدير Excel</button>
 
     <div class="table-wrap">
       <table>
@@ -875,6 +882,7 @@
         <button onclick="addCandidate()" class="btn btn-primary" style="width: 100%;">➕ تسجيل متقدم</button>
       </div>
     </div>
+<button class="btn btn-primary" style="background:#16a34a; margin-bottom:10px;" onclick="exportTableToExcel('ats-records-body', 'سجل_المتقدمين_للتوظيف')">📥 تصدير Excel</button>
 
     <div class="table-wrap">
       <table>
@@ -924,6 +932,7 @@
         <button onclick="saveNewKPI()" class="btn btn-primary" style="width: 100%;">➕ اعتماد التقييم</button>
       </div>
     </div>
+<button class="btn btn-primary" style="background:#16a34a; margin-bottom:10px;" onclick="exportTableToExcel('kpi-records-body', 'تقييمات_الاداء')">📥 تصدير Excel</button>
 
     <div class="table-wrap">
       <table>
@@ -1184,19 +1193,26 @@ function transferKPIBonus(kIdx) {
   const rec = kpis[kIdx];
   if (!rec || rec.bonusPaid) return;
 
+  // 1. الترحيل المباشر إلى عمود المكافآت (bon) في مسير الرواتب الشهري
+  if (typeof getMonthRecord === 'function') {
+    const mRec = getMonthRecord(rec.empCode);
+    mRec.bon = (Number(mRec.bon) || 0) + Number(rec.suggestedBonus || 0);
+  }
+
+  // 2. تسجيل الحركة في سجل الحركات logs
   if (typeof logs !== 'undefined') {
     logs.unshift({
       period: rec.period,
       name: rec.empName,
       type: 'مكافأة تقييم أداء',
-      note: `${rec.suggestedBonus} ج.م (${rec.grade} - ${rec.score}%)`
+      note: `${rec.suggestedBonus} ج.م (رُحّلت لمسير الرواتب - ${rec.grade} ${rec.score}%)`
     });
   }
 
   rec.bonusPaid = true;
   saveAll();
   renderKPIEvaluations();
-  alert(`تم تسجيل مكافأة ${rec.suggestedBonus} ج.م للموظف ${rec.empName} في سجل الحركات.`);
+  alert(`تم ترحيل مكافأة ${rec.suggestedBonus} ج.م للموظف ${rec.empName} إلى مسير الرواتب وسجل الحركات!`);
 }
 
 function promoteFromKPI(kIdx) {
@@ -1554,27 +1570,27 @@ function deductLoanInstallment(idx) {
   if (!loan.paidMonths) loan.paidMonths = [];
   loan.paidMonths.push(currentPeriod);
 
-  // تسجيل القسط في سجل حركات الموظف logs
+  // 1. الترحيل المباشر إلى عمود الخصومات (ded) في مسير الرواتب الشهري
+  if (typeof getMonthRecord === 'function') {
+    const mRec = getMonthRecord(loan.empCode);
+    mRec.ded = (Number(mRec.ded) || 0) + amountToDeduct;
+  }
+
+  // 2. تسجيل القسط في سجل حركات الموظف logs
   if (typeof logs !== 'undefined') {
     logs.unshift({
       period: currentPeriod,
       name: loan.empName,
       type: 'خصم قسط سلفة',
-      note: `قسط ${amountToDeduct} ج.م (المتبقي من السلفة: ${loan.remaining} ج.م)`
+      note: `قسط ${amountToDeduct} ج.م (رُحّل لمسير الرواتب - المتبقي: ${loan.remaining} ج.م)`
     });
   }
 
   saveAll();
   renderLoansList();
-  alert(`تم تحصيل قسط ${amountToDeduct} ج.م من ${loan.empName} وتسجيله في سجل الحركات. المتبقي: ${loan.remaining} ج.م.`);
+  alert(`تم تحصيل قسط ${amountToDeduct} ج.م من ${loan.empName} وترحيله مباشرة إلى مسير الرواتب!`);
 }
 
-function deleteLoan(idx) {
-  if (!confirm('هل أنت متأكد من حذف سجل هذه السلفة؟')) return;
-  loansList.splice(idx, 1);
-  saveAll();
-  renderLoansList();
-}
 // === دوال وحدة إدارة العُهد والأصول (Assets & Custody) ===
 let assetsList = JSON.parse(localStorage.getItem('hrpro_assets') || '[]');
 
@@ -2184,6 +2200,66 @@ function renderESSMyRequests(empCode) {
       </tr>
     `;
   }).join('');
+}
+// === دوال التصدير الذكي إلى Excel وقفل حماية الإدارة ===
+function exportTableToExcel(tableBodyId, fileName) {
+  const tbody = document.getElementById(tableBodyId);
+  if (!tbody) return;
+  const table = tbody.closest('table');
+  if (!table) return;
+
+  let csv = [];
+  const rows = table.querySelectorAll('tr');
+  rows.forEach(row => {
+    const cols = row.querySelectorAll('th, td');
+    const rowData = [];
+    for (let i = 0; i < cols.length - 1; i++) {
+      let text = cols[i].innerText.replace(/(\r\n|\n|\r)/gm, ' ').replace(/"/g, '""').trim();
+      rowData.push(`"${text}"`);
+    }
+    csv.push(rowData.join(','));
+  });
+
+  const csvContent = '\uFEFF' + csv.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `${fileName}_${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+}
+
+function toggleAdminLock() {
+  const savedPin = localStorage.getItem('hrpro_admin_pin');
+  if (!savedPin) {
+    const newPin = prompt('عيّن رمز مرور (PIN) لقفل صفحات الإدارة وحمايتها (مثال: 1234):');
+    if (!newPin || newPin.trim().length < 4) return alert('يجب أن يكون الرمز 4 أرقام أو أحرف على الأقل.');
+    localStorage.setItem('hrpro_admin_pin', newPin.trim());
+    lockAdminUI();
+    alert('تم تفعيل قفل الإدارة! النظام الآن في وضع (بوابة الموظف فقط).');
+  } else {
+    const entered = prompt('أدخل رمز مرور الإدارة (PIN) لفتح القفل:');
+    if (entered === savedPin) {
+      unlockAdminUI();
+      alert('تم فتح قفل الإدارة بنجاح!');
+    } else if (entered !== null) {
+      alert('رمز المرور غير صحيح!');
+    }
+  }
+}
+
+function lockAdminUI() {
+  document.querySelectorAll('.sub-link').forEach(btn => {
+    if (!btn.getAttribute('onclick')?.includes("'p-ess'")) btn.style.display = 'none';
+  });
+  const lockBtn = document.getElementById('admin-lock-btn');
+  if (lockBtn) { lockBtn.innerText = '🔓 فتح قفل الإدارة'; lockBtn.style.background = '#dc2626'; }
+  if (typeof openPage === 'function') openPage('p-ess', null);
+}
+
+function unlockAdminUI() {
+  document.querySelectorAll('.sub-link').forEach(btn => btn.style.display = '');
+  const lockBtn = document.getElementById('admin-lock-btn');
+  if (lockBtn) { lockBtn.innerText = '🔒 وضع بوابة الموظف (قفل الإدارة)'; lockBtn.style.background = '#475569'; }
 }
 
 function resetForNewCompany() {
