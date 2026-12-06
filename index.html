@@ -350,7 +350,12 @@
       <div class="card">
      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
   <h3 style="margin:0;">سجل الحضور وأرصدة الإجازات للفترة المختارة</h3>
-  <button class="btn btn-primary" onclick="exportAnnualEvaluation()">📊 تقرير التقييم السنوي (Excel)</button>
+  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <label style="font-size:13px;">من: <input type="date" id="eval-from" style="padding:5px; border-radius:6px; border:1px solid #cbd5e1;"></label>
+    <label style="font-size:13px;">إلى: <input type="date" id="eval-to" style="padding:5px; border-radius:6px; border:1px solid #cbd5e1;"></label>
+    <button class="btn btn-primary" onclick="exportCustomEvaluation()">📊 استخراج تقرير البصمة (Excel)</button>
+  </div>
+
 </div>
 
         <div class="table-wrap">
@@ -940,7 +945,8 @@ if (compCode) {
       overtime_hours: parseFloat(item.permVal) || 0
     };
   });
-  supabaseClient.from('attendance_logs').insert(rowsToSave).then(({ error }) => {
+  supabaseClient.from('attendance_logs').upsert(rowsToSave, { onConflict: 'company_code,emp_id,log_date' }).then(({ error }) => {
+
     if (error) console.error('Cloud log error:', error.message);
   });
 }
@@ -960,20 +966,24 @@ if (compCode) {
     renderAll();
     alert(`✅ تم سحب وعرض حركات البصمة بنجاح (بعد دمج البصمات المكررة)!`);
   };
-async function exportAnnualEvaluation() {
+async function exportCustomEvaluation() {
   const compCode = localStorage.getItem('hrpro_client_code');
-  const year = document.getElementById('sel-year')?.value || new Date().getFullYear();
+  const fromDate = document.getElementById('eval-from')?.value;
+  const toDate = document.getElementById('eval-to')?.value;
+
   if (!compCode) return alert('يرجى تفعيل كود الشركة أولاً');
+  if (!fromDate || !toDate) return alert('يرجى تحديد تاريخ البداية (من) وتاريخ النهاية (إلى) أولاً');
+  if (fromDate > toDate) return alert('تاريخ البداية يجب أن يكون قبل تاريخ النهاية');
 
   const { data, error } = await supabaseClient
     .from('attendance_logs')
     .select('*')
     .eq('company_code', compCode)
-    .gte('log_date', `${year}-01-01`)
-    .lte('log_date', `${year}-12-31`);
+    .gte('log_date', fromDate)
+    .lte('log_date', toDate);
 
-  if (error) return alert('خطأ في جلب سجل السنة: ' + error.message);
-  if (!data || data.length === 0) return alert(`لا توجد بصمات مسجلة في السحابة لعام ${year} حتى الآن.`);
+  if (error) return alert('خطأ في جلب السجلات: ' + error.message);
+  if (!data || data.length === 0) return alert(`لا توجد بصمات مسجلة في السحابة خلال الفترة من ${fromDate} إلى ${toDate}.`);
 
   const summary = {};
   data.forEach(row => {
@@ -995,7 +1005,7 @@ async function exportAnnualEvaluation() {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `تقرير_التقييم_السنوي_${compCode}_${year}.csv`;
+  link.download = `تقرير_البصمة_${compCode}_من_${fromDate}_الى_${toDate}.csv`;
   link.click();
 }
 
