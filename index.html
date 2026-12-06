@@ -938,8 +938,9 @@ if (compCode) {
       company_code: compCode,
       emp_id: String(item.code),
       emp_name: emp ? emp.name : (item.sheetName || 'غير مسجل'),
-      log_date: isoDate,
-      time_in: item.timeIn || '',
+              log_date: isoDate,
+        time_in: item.timeIn || '',
+
       time_out: item.timeOut || '',
       status: (item.lateVal && item.lateVal !== '0' && item.lateVal !== '00:00') ? `تأخير (${item.lateVal})` : (item.timeIn > '08:05' ? 'حضور متأخر' : 'منضبط'),
       overtime_hours: parseFloat(item.permVal) || 0
@@ -983,7 +984,8 @@ async function exportCustomEvaluation() {
     .lte('log_date', toDate);
 
   if (error) return alert('خطأ في جلب السجلات: ' + error.message);
-  if (!data || data.length === 0) return alert(`لا توجد بصمات مسجلة في السحابة خلال الفترة من ${fromDate} إلى ${toDate}.`);
+  if (!data || data.length === 0) return alert('0 records found for: ' + fromDate + ' to ' + toDate);
+
 
   const summary = {};
   data.forEach(row => {
