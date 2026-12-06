@@ -153,9 +153,11 @@
 <button class="sub-link" onclick="openPage('p-payslip', this)">🧾 مفردات المرتب (Payslip)</button>
 <button class="sub-link" onclick="openPage('p-analytics', this)">📈 لوحة التحليلات الإحصائية</button>
 <button class="sub-link" onclick="openPage('p-ess', this)">👤 بوابة الخدمة الذاتية للموظف</button>
+<button class="sub-link" style="background:#0284c7; color:#fff;" onclick="openPage('p-guide', this)">📖 دليل الاستخدام التفاعلي</button>
+   <button class="sub-link" onclick="openPage('p-docs-status', this)">📋 تقرير موقف مسوغات التعيين</button>
 <button id="admin-lock-btn" class="sub-link" style="background:#475569; color:#fff; margin-top:8px;" onclick="toggleAdminLock()">🔒 وضع بوابة الموظف (قفل الإدارة)</button>
       
-        <button class="sub-link" onclick="openPage('p-docs-status', this)">📋 تقرير موقف مسوغات التعيين</button>
+     
       </div>
     </div>
 
@@ -525,6 +527,105 @@
         </div>
       </div>
     </div>
+<!-- صفحة دليل الاستخدام والكروكي التوضيحي -->
+<div id="p-guide" class="page">
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+      <div>
+        <h3 style="margin: 0; color: #1e293b;">📖 دليل الاستخدام التفاعلي والكروكي التوضيحي للنظام</h3>
+        <small style="color: #64748b;">شرح مبسط لدورة العمل وكيفية استخدام كل وحدة خطوة بخطوة</small>
+      </div>
+      <button class="btn btn-primary no-print" style="background: #1e293b;" onclick="window.print()">🖨 طباعة الدليل</button>
+    </div>
+
+    <!-- كروكي تمثيلي لدورة العمل في النظام -->
+    <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+      <h4 style="margin: 0 0 12px; color: #0f172a; text-align: center;">🗺️ كروكي دورة العمل المتكاملة داخل HR Pro</h4>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 13px; font-weight: bold;">
+        <span style="background: #dbeafe; color: #1e40af; padding: 8px 12px; border-radius: 8px;">1️⃣ كود الشركة والإعدادات</span>
+        <span>⬅️</span>
+        <span style="background: #e0e7ff; color: #3730a3; padding: 8px 12px; border-radius: 8px;">2️⃣ التوظيف وبيانات الموظفين</span>
+        <span>⬅️</span>
+        <span style="background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px;">3️⃣ الحضور والإجازات والعُهد</span>
+        <span>⬅️</span>
+        <span style="background: #fce7f3; color: #9d174d; padding: 8px 12px; border-radius: 8px;">4️⃣ السلف وتقييم الأداء (KPI)</span>
+        <span>⬅️</span>
+        <span style="background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 8px;">5️⃣ مسير الرواتب وقسيمة Payslip</span>
+      </div>
+    </div>
+
+    <!-- بطاقات الشرح التفصيلي لكل جزئية -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+      
+      <div style="border: 1px solid #e2e8f0; border-right: 4px solid #2563eb; border-radius: 8px; padding: 14px; background: #fff;">
+        <h4 style="margin: 0 0 8px; color: #1e40af;">🏢 1. البداية وبيانات الموظفين</h4>
+        <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.6;">
+          • أدخل <strong>كود الشركة</strong> عند الفتح لتفعيل المزامنة السحابية.<br>
+          • أضف الموظفين بالكود الوظيفي والمرتب الشامل وتاريخ التعيين ورصيد الإجازات (21 يوماً افتراضياً).<br>
+          • حدد <strong>الشهر والسنة</strong> من الشريط العلوي قبل تسجيل أي حركة شهرية.
+        </p>
+      </div>
+
+      <div style="border: 1px solid #e2e8f0; border-right: 4px solid #0d9488; border-radius: 8px; padding: 14px; background: #fff;">
+        <h4 style="margin: 0 0 8px; color: #0f766e;">🤝 2. التوظيف وتتبع المتقدمين (ATS)</h4>
+        <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.6;">
+          • سجّل بيانات المتقدمين للوظائف وتابع حالتهم (فرز، مقابلة، اختبار).<br>
+          • عند قبول المرشح، اضغط زر <strong>تعيين كموظف</strong> ليتم نقله تلقائياً إلى سجل الموظفين الدائمين.
+        </p>
+      </div>
+
+      <div style="border: 1px solid #e2e8f0; border-right: 4px solid #d97706; border-radius: 8px; padding: 14px; background: #fff;">
+        <h4 style="margin: 0 0 8px; color: #b45309;">🎯 3. تقييم الأداء (KPIs) والمكافآت</h4>
+        <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.6;">
+          • أدخل درجات الجودة والأهداف والانضباط ليحسب النظام النسبة والتقدير والمكافأة المقترحة.<br>
+          • اضغط <strong>صرف كمكافأة</strong> لترحيلها مباشرة لعمود المكافآت في مسير الرواتب، أو <strong>ترقية</strong> لتعديل الراتب والمسمى.
+        </p>
+      </div>
+
+      <div style="border: 1px solid #e2e8f0; border-right: 4px solid #dc2626; border-radius: 8px; padding: 14px; background: #fff;">
+        <h4 style="margin: 0 0 8px; color: #b91c1c;">💳 4. السلف والأقساط الشهرية</h4>
+        <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.6;">
+          • سجّل إجمالي السلفة وعدد شهور السداد ليحسب النظام القسط الشهري تلقائياً.<br>
+          • شهرياً، اضغط <strong>تحصيل قسط</strong> ليُخصم من المتبقي ويُرحّل مباشرة لعمود الخصومات في مسير الرواتب.
+        </p>
+      </div>
+
+      <div style="border: 1px solid #e2e8f0; border-right: 4px solid #16a34a; border-radius: 8px; padding: 14px; background: #fff;">
+        <h4 style="margin: 0 0 8px; color: #15803d;">🌴 5. الإجازات والأذونات المتقدمة</h4>
+        <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.6;">
+          • سجّل طلبات الإجازات (سنوية، عارضة، مرضية) أو أذونات التأخير.<br>
+          • عند الضغط على <strong>اعتماد</strong>، يخصم النظام الأيام تلقائياً من رصيد إجازات الموظف ويوثقها في السجل.
+        </p>
+      </div>
+
+      <div style="border: 1px solid #e2e8f0; border-right: 4px solid #7c3aed; border-radius: 8px; padding: 14px; background: #fff;">
+        <h4 style="margin: 0 0 8px; color: #6d28d9;">📦 6. إدارة العُهد والأصول</h4>
+        <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.6;">
+          • وثّق أي عُهدة يسلمها الموظف (لابتوب، هاتف، عدة) بالرقم التسلسلي والقيمة.<br>
+          • عند عودة العُهدة، اضغط <strong>إخلاء واستلام</strong> لإثبات براءة ذمة الموظف.
+        </p>
+      </div>
+
+      <div style="border: 1px solid #e2e8f0; border-right: 4px solid #0284c7; border-radius: 8px; padding: 14px; background: #fff;">
+        <h4 style="margin: 0 0 8px; color: #0369a1;">🧾 7. مفردات المرتب (Payslip) والتقارير</h4>
+        <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.6;">
+          • اختر أي موظف لإصدار قسيمة راتب شاملة الأساسي والإضافي والمكافآت والخصومات.<br>
+          • يمكنك طباعة القسيمة أو إرسالها عبر <strong>واتساب</strong> بضغطة زر، وتصدير الجداول إلى <strong>Excel</strong>.
+        </p>
+      </div>
+
+      <div style="border: 1px solid #e2e8f0; border-right: 4px solid #475569; border-radius: 8px; padding: 14px; background: #fff;">
+        <h4 style="margin: 0 0 8px; color: #334155;">👤 8. بوابة الموظف (ESS) وقفل الإدارة</h4>
+        <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.6;">
+          • يستطيع الموظف إدخال <strong>كوده الوظيفي</strong> لمعرفة رصيد إجازاته وسلفه وتقديم طلب إجازة.<br>
+          • استخدم زر <strong>قفل الإدارة</strong> من القائمة الجانبية لحماية بيانات الشركة برمز PIN عند تسليم الجهاز للموظف.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+    
 <!-- صفحة بوابة الخدمة الذاتية للموظف (ESS) -->
 <div id="p-ess" class="page">
   <div class="card">
@@ -1103,7 +1204,9 @@ function openPage(pageId, linkBtn) {
   if (pageId === 'p-alerts') renderSmartAlerts();
   if (pageId === 'p-payslip') loadPayslipEmployees();
   if (pageId === 'p-analytics') renderHRAnalytics();
-  if (pageId === 'p-ess') { document.getElementById('ess-dashboard-box').style.display = 'none'; }
+  if (pageId === 'p-ess')
+   if (pageId === 'p-guide') { window.scrollTo(0, 0); }
+  { document.getElementById('ess-dashboard-box').style.display = 'none'; }
  
   
 }
