@@ -538,21 +538,22 @@
       <button class="btn btn-primary no-print" style="background: #1e293b;" onclick="window.print()">🖨 طباعة الدليل</button>
     </div>
 
-    <!-- كروكي تمثيلي لدورة العمل في النظام -->
+        <!-- كروكي تفاعلي لدورة العمل في النظام -->
     <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 15px; margin-bottom: 20px;">
-      <h4 style="margin: 0 0 12px; color: #0f172a; text-align: center;">🗺️ كروكي دورة العمل المتكاملة داخل HR Pro</h4>
+      <h4 style="margin: 0 0 12px; color: #0f172a; text-align: center;">🗺️ كروكي دورة العمل المتكاملة (اضغط للانتقال المباشر)</h4>
       <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 13px; font-weight: bold;">
-        <span style="background: #dbeafe; color: #1e40af; padding: 8px 12px; border-radius: 8px;">1️⃣ كود الشركة والإعدادات</span>
+        <button onclick="openPage('p-home', null)" style="background: #dbeafe; color: #1e40af; padding: 8px 12px; border-radius: 8px; border: 1px solid #93c5fd; cursor: pointer; font-weight: bold;">1️⃣ الرئيسية وكود الشركة</button>
         <span>⬅️</span>
-        <span style="background: #e0e7ff; color: #3730a3; padding: 8px 12px; border-radius: 8px;">2️⃣ التوظيف وبيانات الموظفين</span>
+        <button onclick="openPage('p-employees', null)" style="background: #e0e7ff; color: #3730a3; padding: 8px 12px; border-radius: 8px; border: 1px solid #a5b4fc; cursor: pointer; font-weight: bold;">2️⃣ قاعدة بيانات الموظفين</button>
         <span>⬅️</span>
-        <span style="background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px;">3️⃣ الحضور والإجازات والعُهد</span>
+        <button onclick="openPage('p-leaves', null)" style="background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px; border: 1px solid #fcd34d; cursor: pointer; font-weight: bold;">3️⃣ الحضور والإجازات</button>
         <span>⬅️</span>
-        <span style="background: #fce7f3; color: #9d174d; padding: 8px 12px; border-radius: 8px;">4️⃣ السلف وتقييم الأداء (KPI)</span>
+        <button onclick="openPage('p-loans', null)" style="background: #fce7f3; color: #9d174d; padding: 8px 12px; border-radius: 8px; border: 1px solid #f9a8d4; cursor: pointer; font-weight: bold;">4️⃣ السلف وتقييم الأداء</button>
         <span>⬅️</span>
-        <span style="background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 8px;">5️⃣ مسير الرواتب وقسيمة Payslip</span>
+        <button onclick="openPage('p-payroll', null)" style="background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 8px; border: 1px solid #86efac; cursor: pointer; font-weight: bold;">5️⃣ مسير الرواتب الشهري</button>
       </div>
     </div>
+
 
     <!-- بطاقات الشرح التفصيلي لكل جزئية -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
