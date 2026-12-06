@@ -144,6 +144,16 @@
       <div class="sub-menu">
         <button class="sub-link" onclick="openPage('p-dash', this)">📈 التقرير التحليلي للفترة</button>
         <button class="sub-link" onclick="openPage('p-eval', this)">⭐ تقرير تقييم وانضباط العمال</button>
+<button class="sub-link" onclick="openPage('p-kpi', this)">🎯 تقييم الأداء الشامل (KPIs) والمكافآت</button>
+<button class="sub-link" onclick="openPage('p-ats', this)">🤝 التوظيف وتتبع المتقدمين (ATS)</button>
+ <button class="sub-link" onclick="openPage('p-loans', this)">💳 السلف والأقساط الشهرية</button>
+<button class="sub-link" onclick="openPage('p-assets', this)">📦 إدارة العُهد والأصول</button>
+<button class="sub-link" onclick="openPage('p-leaves', this)">🌴 إدارة الإجازات والأذونات</button>
+<button class="sub-link" onclick="openPage('p-alerts', this)">🔔 مركز التنبيهات الذكية</button>
+<button class="sub-link" onclick="openPage('p-payslip', this)">🧾 مفردات المرتب (Payslip)</button>
+<button class="sub-link" onclick="openPage('p-analytics', this)">📈 لوحة التحليلات الإحصائية</button>
+<button class="sub-link" onclick="openPage('p-ess', this)">👤 بوابة الخدمة الذاتية للموظف</button>
+      
         <button class="sub-link" onclick="openPage('p-docs-status', this)">📋 تقرير موقف مسوغات التعيين</button>
       </div>
     </div>
@@ -514,9 +524,426 @@
         </div>
       </div>
     </div>
-
+<!-- صفحة بوابة الخدمة الذاتية للموظف (ESS) -->
+<div id="p-ess" class="page">
+  <div class="card">
+    <h3 style="margin-bottom: 15px;">👤 بوابة الخدمة الذاتية للموظف (ESS)</h3>
     
+    <!-- شريط الدخول بالكود الوظيفي -->
+    <div style="display: flex; gap: 10px; max-width: 450px; margin-bottom: 20px;">
+      <input type="text" id="ess-emp-code" class="form-control" placeholder="أدخل الكود الوظيفي الخاص بك...">
+      <button onclick="lookupEmployeeESS()" class="btn btn-primary" style="white-space: nowrap;">🔍 عرض ملفي</button>
+    </div>
+
+    <!-- لوحة بيانات الموظف -->
+    <div id="ess-dashboard-box" style="display: none;">
+      <div style="background: #1e293b; color: #fff; padding: 12px 15px; border-radius: 8px; margin-bottom: 15px; font-weight: bold;" id="ess-welcome-name"></div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px;">
+        <div style="background: #f0fdf4; padding: 12px; border-radius: 8px; border: 1px solid #bbf7d0;">
+          <div style="font-size: 12px; color: #166534;">رصيد الإجازات المتبقي</div>
+          <div id="ess-leave-bal" style="font-size: 18px; font-weight: bold; color: #15803d;">0 يوم</div>
+        </div>
+        <div style="background: #fef2f2; padding: 12px; border-radius: 8px; border: 1px solid #fecaca;">
+          <div style="font-size: 12px; color: #991b1b;">المتبقي من السلف</div>
+          <div id="ess-loan-rem" style="font-size: 18px; font-weight: bold; color: #b91c1c;">0 ج.م</div>
+        </div>
+        <div style="background: #fefce8; padding: 12px; border-radius: 8px; border: 1px solid #fef08a;">
+          <div style="font-size: 12px; color: #854d0e;">العُهد المسلمة</div>
+          <div id="ess-assets-cnt" style="font-size: 18px; font-weight: bold; color: #a16207;">0 عُهدة</div>
+        </div>
+        <div style="background: #eff6ff; padding: 12px; border-radius: 8px; border: 1px solid #bfdbfe;">
+          <div style="font-size: 12px; color: #1e40af;">آخر تقييم أداء</div>
+          <div id="ess-last-kpi" style="font-size: 16px; font-weight: bold; color: #1d4ed8;">—</div>
+        </div>
+      </div>
+
+      <!-- تقديم طلب إجازة أو إذن -->
+      <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+        <h4 style="margin-bottom: 10px;">تقديم طلب إجازة / إذن جديد</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+          <select id="ess-req-type" class="form-control">
+            <option value="إجازة سنوية">إجازة سنوية</option>
+            <option value="إجازة عارضة">إجازة عارضة</option>
+            <option value="إجازة مرضية">إجازة مرضية</option>
+            <option value="إذن انصراف / تأخير">إذن انصراف / تأخير</option>
+          </select>
+          <input type="date" id="ess-req-date" class="form-control">
+          <input type="number" id="ess-req-days" class="form-control" min="0.5" step="0.5" placeholder="المدة (أيام / ساعات)">
+          <input type="text" id="ess-req-reason" class="form-control" placeholder="سبب الطلب">
+          <button onclick="submitESSLeaveRequest()" class="btn btn-primary">📤 إرسال الطلب</button>
+        </div>
+      </div>
+
+      <!-- متابعة حالة الطلبات -->
+      <h4 style="margin-bottom: 10px;">حالة طلباتي السابقة</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>نوع الطلب</th>
+              <th>تاريخ البداية</th>
+              <th>المدة</th>
+              <th>حالة الاعتماد</th>
+            </tr>
+          </thead>
+          <tbody id="ess-my-requests-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+    
+<!-- صفحة لوحة التحليلات الإحصائية للإدارة العليا -->
+<div id="p-analytics" class="page">
+  <div class="card">
+    <h3 style="margin-bottom: 15px;">📈 لوحة التحليلات الإحصائية ومؤشرات الإدارة العليا</h3>
+    
+    <!-- بطاقات المؤشرات الرئيسية -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px;">
+      <div style="background: #eff6ff; padding: 15px; border-radius: 8px; border-right: 4px solid #2563eb;">
+        <div style="font-size: 13px; color: #1e40af;">القوى العاملة النشطة</div>
+        <div id="ana-total-emps" style="font-size: 20px; font-weight: bold; color: #1e3a8a; margin-top: 5px;">0 موظف</div>
+      </div>
+      <div style="background: #f0fdf4; padding: 15px; border-radius: 8px; border-right: 4px solid #16a34a;">
+        <div style="font-size: 13px; color: #166534;">إجمالي الرواتب الأساسية</div>
+        <div id="ana-total-payroll" style="font-size: 20px; font-weight: bold; color: #14532d; margin-top: 5px;">0 ج.م</div>
+      </div>
+      <div style="background: #fefce8; padding: 15px; border-radius: 8px; border-right: 4px solid #ca8a04;">
+        <div style="font-size: 13px; color: #854d0e;">متوسط أجر الموظف</div>
+        <div id="ana-avg-salary" style="font-size: 20px; font-weight: bold; color: #713f12; margin-top: 5px;">0 ج.م</div>
+      </div>
+      <div style="background: #fef2f2; padding: 15px; border-radius: 8px; border-right: 4px solid #dc2626;">
+        <div style="font-size: 13px; color: #991b1b;">إجمالي السلف المتبقية</div>
+        <div id="ana-active-loans" style="font-size: 20px; font-weight: bold; color: #7f1d1d; margin-top: 5px;">0 ج.م</div>
+      </div>
+      <div style="background: #f5f3ff; padding: 15px; border-radius: 8px; border-right: 4px solid #7c3aed;">
+        <div style="font-size: 13px; color: #5b21b6;">متوسط الأداء العام (KPI)</div>
+        <div id="ana-avg-kpi" style="font-size: 20px; font-weight: bold; color: #4c1d95; margin-top: 5px;">0%</div>
+      </div>
+    </div>
+
+    <!-- جدول توزيع العمالة والتكلفة حسب الإدارات -->
+    <h4 style="margin-bottom: 10px;">توزيع القوى العاملة وتكلفة الرواتب حسب الإدارات</h4>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الإدارة / القسم</th>
+            <th>عدد الموظفين</th>
+            <th>إجمالي تكلفة الرواتب</th>
+            <th>النسبة من الميزانية</th>
+          </tr>
+        </thead>
+        <tbody id="analytics-dept-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+    
+<!-- صفحة مفردات المرتب وقسيمة الراتب -->
+<div id="p-payslip" class="page">
+  <div class="card">
+    <h3 style="margin-bottom: 15px;">🧾 إصدار مفردات مرتب وقسيمة راتب (Payslip)</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 20px;">
+      <div>
+        <label>اختر الموظف (للفترة المختارة في الأعلى)</label>
+        <select id="payslip-emp-id" class="form-control"></select>
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button onclick="generateEmployeePayslip()" class="btn btn-primary" style="width: 100%;">📄 عرض قسيمة الراتب</button>
+      </div>
+    </div>
+
+    <div id="payslip-preview-box" style="display: none;"></div>
+  </div>
+</div>
+    
+<!-- صفحة مركز التنبيهات الذكية والامتثال -->
+<div id="p-alerts" class="page">
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+      <h3>🔔 مركز التنبيهات الذكية ومتابعة الامتثال</h3>
+      <span id="alerts-total-count" style="background: #fee2e2; color: #b91c1c; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 13px;">0 تنبيه</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الأهمية</th>
+            <th>التصنيف</th>
+            <th>الموظف</th>
+            <th>تفاصيل التنبيه</th>
+            <th>الإجراء السريع</th>
+          </tr>
+        </thead>
+        <tbody id="alerts-records-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+    
+<!-- صفحة إدارة الإجازات والأذونات المتقدمة -->
+<div id="p-leaves" class="page">
+  <div class="card">
+    <h3 style="margin-bottom: 15px;">🌴 إدارة الإجازات والأذونات المتقدمة</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px;">
+      <div>
+        <label>الموظف</label>
+        <select id="leave-emp-id" class="form-control"></select>
+      </div>
+      <div>
+        <label>نوع الطلب</label>
+        <select id="leave-type" class="form-control">
+          <option value="إجازة سنوية">إجازة سنوية</option>
+          <option value="إجازة عارضة">إجازة عارضة</option>
+          <option value="إجازة مرضية">إجازة مرضية</option>
+          <option value="إجازة بدون أجر">إجازة بدون أجر</option>
+          <option value="إذن انصراف / تأخير">إذن انصراف / تأخير (بالساعات)</option>
+        </select>
+      </div>
+      <div>
+        <label>تاريخ البداية</label>
+        <input type="date" id="leave-from" class="form-control">
+      </div>
+      <div>
+        <label>المدة (أيام / ساعات)</label>
+        <input type="number" id="leave-days" class="form-control" min="0.5" step="0.5" placeholder="مثال: 2">
+      </div>
+      <div>
+        <label>السبب / ملاحظات</label>
+        <input type="text" id="leave-reason" class="form-control" placeholder="اختياري">
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button onclick="addNewLeave()" class="btn btn-primary" style="width: 100%;">➕ تقديم الطلب</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الكود</th>
+            <th>الموظف</th>
+            <th>نوع الطلب</th>
+            <th>تاريخ البداية</th>
+            <th>المدة</th>
+            <th>ملاحظات</th>
+            <th>الحالة</th>
+            <th>القرار الإداري</th>
+          </tr>
+        </thead>
+        <tbody id="leaves-records-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+    
+<!-- صفحة إدارة العُهد والأصول -->
+<div id="p-assets" class="page">
+  <div class="card">
+    <h3 style="margin-bottom: 15px;">📦 إدارة العُهد والأصول المسلمة للموظفين</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px;">
+      <div>
+        <label>الموظف المستلم</label>
+        <select id="asset-emp-id" class="form-control"></select>
+      </div>
+      <div>
+        <label>اسم العُهدة / الأصل</label>
+        <input type="text" id="asset-name" class="form-control" placeholder="مثال: لابتوب / هاتف / عدة">
+      </div>
+      <div>
+        <label>الرقم التسلسلي (Serial)</label>
+        <input type="text" id="asset-serial" class="form-control" placeholder="اختياري">
+      </div>
+      <div>
+        <label>القيمة التقديرية</label>
+        <input type="number" id="asset-value" class="form-control" placeholder="بالجنيه">
+      </div>
+      <div>
+        <label>تاريخ التسليم</label>
+        <input type="date" id="asset-date" class="form-control">
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button onclick="addNewAsset()" class="btn btn-primary" style="width: 100%;">➕ تسليم عُهدة</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الكود</th>
+            <th>الموظف</th>
+            <th>العُهدة / الأصل</th>
+            <th>السيريال</th>
+            <th>القيمة</th>
+            <th>تاريخ التسليم</th>
+            <th>حالة العُهدة</th>
+            <th>إجراءات الإخلاء</th>
+          </tr>
+        </thead>
+        <tbody id="assets-records-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+    
+<!-- صفحة نظام السلف والأقساط الشهرية -->
+<div id="p-loans" class="page">
+  <div class="card">
+    <h3 style="margin-bottom: 15px;">💳 نظام السلف والأقساط الشهرية</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 15px;">
+      <div>
+        <label>اختر الموظف</label>
+        <select id="loan-emp-id" class="form-control"></select>
+      </div>
+      <div>
+        <label>إجمالي مبلغ السلفة</label>
+        <input type="number" id="loan-amount" class="form-control" placeholder="بالجنيه">
+      </div>
+      <div>
+        <label>عدد شهور السداد</label>
+        <input type="number" id="loan-months" class="form-control" min="1" max="36" placeholder="مثال: 6">
+      </div>
+      <div>
+        <label>شهر بداية الخصم</label>
+        <input type="month" id="loan-start" class="form-control">
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button onclick="addNewLoan()" class="btn btn-primary" style="width: 100%;">➕ اعتماد السلفة</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الكود</th>
+            <th>اسم الموظف</th>
+            <th>إجمالي السلفة</th>
+            <th>القسط الشهري</th>
+            <th>المبلغ المتبقي</th>
+            <th>الحالة</th>
+            <th>إجراءات التحصيل</th>
+          </tr>
+        </thead>
+        <tbody id="loans-records-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+ <!-- صفحة نظام التوظيف وتتبع المتقدمين (ATS) -->
+<div id="p-ats" class="page">
+  <div class="card">
+    <h3 style="margin-bottom: 15px;">🤝 نظام التوظيف وتتبع المتقدمين (ATS)</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 15px;">
+      <div>
+        <label>اسم المتقدم</label>
+        <input type="text" id="ats-name" class="form-control" placeholder="الاسم رباعي">
+      </div>
+      <div>
+        <label>رقم الهاتف</label>
+        <input type="text" id="ats-phone" class="form-control" placeholder="01xxxxxxxxx">
+      </div>
+      <div>
+        <label>الوظيفة المتقدم لها</label>
+        <input type="text" id="ats-job" class="form-control" placeholder="مثال: محاسب / عامل إنتاج">
+      </div>
+      <div>
+        <label>الراتب المتوقع</label>
+        <input type="number" id="ats-salary" class="form-control" placeholder="بالجنيه">
+      </div>
+      <div>
+        <label>حالة الطلب</label>
+        <select id="ats-stage" class="form-control">
+          <option value="فرز السيرة الذاتية">فرز السيرة الذاتية</option>
+          <option value="مقابلة شخصية">مقابلة شخصية</option>
+          <option value="اختبار عملي">اختبار عملي</option>
+          <option value="مقبول مبدئياً">مقبول مبدئياً</option>
+          <option value="مرفوض">مرفوض</option>
+        </select>
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button onclick="addCandidate()" class="btn btn-primary" style="width: 100%;">➕ تسجيل متقدم</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>اسم المتقدم</th>
+            <th>الهاتف</th>
+            <th>الوظيفة</th>
+            <th>الراتب المتوقع</th>
+            <th>مرحلة التوظيف</th>
+            <th>الإجراءات والتعيين</th>
+          </tr>
+        </thead>
+        <tbody id="ats-records-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+   
   <!-- صفحة تقييم العمال والموظفين -->
+<div id="p-kpi" class="page">
+  <div class="card">
+    <h3 style="margin-bottom: 15px;">🎯 تقييم الأداء الشامل (KPIs) وربطه بالمكافآت والترقيات</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 15px;">
+      <div>
+        <label>اختر الموظف</label>
+        <select id="kpi-emp-id" class="form-control"></select>
+      </div>
+      <div>
+        <label>فترة التقييم</label>
+        <input type="month" id="kpi-month" class="form-control">
+      </div>
+      <div>
+        <label>جودة العمل (40%)</label>
+        <input type="number" id="kpi-quality" class="form-control" min="0" max="100" placeholder="من 100">
+      </div>
+      <div>
+        <label>تحقيق الأهداف (35%)</label>
+        <input type="number" id="kpi-targets" class="form-control" min="0" max="100" placeholder="من 100">
+      </div>
+      <div>
+        <label>الانضباط والسلوك (25%)</label>
+        <input type="number" id="kpi-discipline" class="form-control" min="0" max="100" placeholder="من 100">
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button onclick="saveNewKPI()" class="btn btn-primary" style="width: 100%;">➕ اعتماد التقييم</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الكود</th>
+            <th>اسم الموظف</th>
+            <th>الفترة</th>
+            <th>النتيجة</th>
+            <th>التقدير</th>
+            <th>المكافأة المستحقة</th>
+            <th>إجراءات الربط</th>
+          </tr>
+        </thead>
+        <tbody id="kpi-records-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+  
   <div id="p-eval" class="page">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
@@ -621,10 +1048,20 @@ function saveAll() {
   localStorage.setItem('hrpro_emps', JSON.stringify(emps));
   localStorage.setItem('hrpro_monthly', JSON.stringify(monthlyData));
   localStorage.setItem('hrpro_logs', JSON.stringify(logs));
- const currentCode = localStorage.getItem('hrpro_client_code');
-if (currentCode) {
-  saveDailyAttendance(currentCode, { cfg, emps, monthlyData, logs });
-}
+    localStorage.setItem('hrpro_kpis', JSON.stringify(kpis));
+    localStorage.setItem('hrpro_ats', JSON.stringify(atsList));
+   localStorage.setItem('hrpro_loans', JSON.stringify(loansList));
+  localStorage.setItem('hrpro_assets', JSON.stringify(assetsList));
+localStorage.setItem('hrpro_leaves', JSON.stringify(leavesList));
+
+
+   const currentCode = localStorage.getItem('hrpro_client_code');
+  if (currentCode) {
+            saveDailyAttendance(currentCode, { cfg, emps, monthlyData, logs, kpis, atsList, loansList, assetsList, leavesList });
+
+
+  }
+
 
   renderAll();
 }
@@ -648,6 +1085,151 @@ function openPage(pageId, linkBtn) {
   }
   document.getElementById('sidebar').classList.remove('mobile-open');
   if (pageId === 'p-forms') generateDocument();
+  if (pageId === 'p-kpi') renderKPIEvaluations();
+  if (pageId === 'p-ats') renderATSList();
+  if (pageId === 'p-loans') renderLoansList();
+  if (pageId === 'p-assets') renderAssetsList();
+  if (pageId === 'p-leaves') renderLeavesList();
+  if (pageId === 'p-alerts') renderSmartAlerts();
+  if (pageId === 'p-payslip') loadPayslipEmployees();
+  if (pageId === 'p-analytics') renderHRAnalytics();
+  if (pageId === 'p-ess') { document.getElementById('ess-dashboard-box').style.display = 'none'; }
+ 
+  
+}
+// === دوال وحدة تقييم الأداء الشامل (KPIs) ===
+let kpis = JSON.parse(localStorage.getItem('hrpro_kpis') || '[]');
+
+function loadKPIEmployeeDropdown() {
+  const select = document.getElementById('kpi-emp-id');
+  if (!select || typeof emps === 'undefined') return;
+  select.innerHTML = '<option value="">-- اختر الموظف --</option>';
+  emps.forEach((emp, idx) => {
+    if (emp.status !== 'مصفى / منتهي الخدمة') {
+      select.innerHTML += `<option value="${idx}">${emp.code || (idx + 1)} - ${emp.name}</option>`;
+    }
+  });
+}
+
+function saveNewKPI() {
+  const empIdx = document.getElementById('kpi-emp-id').value;
+  const period = document.getElementById('kpi-month').value;
+  const quality = Number(document.getElementById('kpi-quality').value);
+  const targets = Number(document.getElementById('kpi-targets').value);
+  const discipline = Number(document.getElementById('kpi-discipline').value);
+
+  if (empIdx === '' || !period || isNaN(quality) || isNaN(targets) || isNaN(discipline)) {
+    alert('يرجى اختيار الموظف وإدخال كافة درجات التقييم والفترة.');
+    return;
+  }
+
+  const emp = emps[Number(empIdx)];
+  if (!emp) return;
+
+  const score = Math.round((quality * 0.4) + (targets * 0.35) + (discipline * 0.25));
+  const baseSalary = Number(emp.basic || emp.totalSalary || emp.salary || 0);
+
+  let grade = 'ضعيف';
+  let bonusRate = 0;
+  if (score >= 90) { grade = 'ممتاز 🌟'; bonusRate = 0.15; }
+  else if (score >= 80) { grade = 'جيد جداً'; bonusRate = 0.10; }
+  else if (score >= 70) { grade = 'جيد'; bonusRate = 0.05; }
+
+  const suggestedBonus = Math.round(baseSalary * bonusRate);
+
+  kpis.push({
+    id: Date.now(),
+    empIdx: Number(empIdx),
+    empCode: emp.code || (Number(empIdx) + 1),
+    empName: emp.name,
+    period,
+    score,
+    grade,
+    suggestedBonus,
+    bonusPaid: false,
+    promoted: false
+  });
+
+  saveAll();
+  renderKPIEvaluations();
+  alert('تم اعتماد التقييم وحفظه سحابياً بنجاح!');
+}
+
+function renderKPIEvaluations() {
+  loadKPIEmployeeDropdown();
+  const tbody = document.getElementById('kpi-records-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = kpis.map((item, kIdx) => `
+    <tr>
+      <td>${item.empCode}</td>
+      <td style="font-weight:bold;">${item.empName}</td>
+      <td>${item.period}</td>
+      <td style="font-weight:bold; color:#2563eb;">${item.score}%</td>
+      <td>${item.grade}</td>
+      <td style="color:#16a34a; font-weight:bold;">${item.suggestedBonus} ج.م</td>
+      <td style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${item.suggestedBonus > 0 && !item.bonusPaid 
+          ? `<button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#16a34a;" onclick="transferKPIBonus(${kIdx})">💰 صرف كمكافأة</button>` 
+          : (item.bonusPaid ? '<span style="color:#16a34a; font-weight:bold;">✔ صُرفت</span>' : '')}
+        ${item.score >= 85 && !item.promoted 
+          ? `<button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#d97706;" onclick="promoteFromKPI(${kIdx})">📈 ترقية وزيادة</button>` 
+          : (item.promoted ? '<span style="color:#d97706; font-weight:bold;">✔ رُقّي</span>' : '')}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function transferKPIBonus(kIdx) {
+  const rec = kpis[kIdx];
+  if (!rec || rec.bonusPaid) return;
+
+  if (typeof logs !== 'undefined') {
+    logs.unshift({
+      period: rec.period,
+      name: rec.empName,
+      type: 'مكافأة تقييم أداء',
+      note: `${rec.suggestedBonus} ج.م (${rec.grade} - ${rec.score}%)`
+    });
+  }
+
+  rec.bonusPaid = true;
+  saveAll();
+  renderKPIEvaluations();
+  alert(`تم تسجيل مكافأة ${rec.suggestedBonus} ج.م للموظف ${rec.empName} في سجل الحركات.`);
+}
+
+function promoteFromKPI(kIdx) {
+  const rec = kpis[kIdx];
+  if (!rec || rec.promoted) return;
+
+  const emp = emps[rec.empIdx];
+  if (!emp) return;
+
+  const currentJob = emp.job || '';
+  const currentSalary = Number(emp.basic || 0);
+
+  const newJob = prompt(`المسمى الوظيفي الجديد للموظف (${emp.name}):`, currentJob);
+  const raise = Number(prompt(`قيمة الزيادة في المرتب الشامل (الحالي: ${currentSalary}):`, '500'));
+
+  if (newJob) emp.job = newJob;
+  if (!isNaN(raise) && raise > 0) {
+    emp.basic = currentSalary + raise;
+
+    if (typeof logs !== 'undefined') {
+      logs.unshift({
+        period: rec.period,
+        name: emp.name,
+        type: 'ترقية وزيادة راتب',
+        note: `زيادة ${raise} ج.م إلى ${newJob || currentJob} (تقييم ${rec.score}%)`
+      });
+    }
+  }
+
+  rec.promoted = true;
+  saveAll();
+  renderKPIEvaluations();
+  alert(`تم اعتماد ترقية ${emp.name} وتحديث بياناته ومرتبه الشامل سحابياً!`);
 }
 
 function changePeriod() { renderAll(); }
@@ -744,6 +1326,864 @@ function applyBranding() {
   }
 
 
+}
+// === دوال وحدة التوظيف وتتبع المتقدمين (ATS) ===
+let atsList = JSON.parse(localStorage.getItem('hrpro_ats') || '[]');
+
+function addCandidate() {
+  const name = document.getElementById('ats-name').value.trim();
+  const phone = document.getElementById('ats-phone').value.trim();
+  const job = document.getElementById('ats-job').value.trim();
+  const expectedSalary = Number(document.getElementById('ats-salary').value || 0);
+  const stage = document.getElementById('ats-stage').value;
+
+  if (!name || !job) {
+    alert('يرجى إدخال اسم المتقدم والوظيفة على الأقل.');
+    return;
+  }
+
+  atsList.push({
+    id: Date.now(),
+    name,
+    phone,
+    job,
+    expectedSalary,
+    stage,
+    hired: false
+  });
+
+  document.getElementById('ats-name').value = '';
+  document.getElementById('ats-phone').value = '';
+  document.getElementById('ats-job').value = '';
+  document.getElementById('ats-salary').value = '';
+
+  saveAll();
+  renderATSList();
+}
+
+function updateCandidateStage(idx, newStage) {
+  if (!atsList[idx]) return;
+  atsList[idx].stage = newStage;
+  saveAll();
+  renderATSList();
+}
+
+function renderATSList() {
+  const tbody = document.getElementById('ats-records-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = atsList.map((cand, idx) => `
+    <tr>
+      <td style="font-weight:bold;">${cand.name}</td>
+      <td>${cand.phone || '—'}</td>
+      <td>${cand.job}</td>
+      <td>${cand.expectedSalary} ج.م</td>
+      <td>
+        ${!cand.hired ? `
+          <select class="form-control" style="padding:4px; font-size:12px;" onchange="updateCandidateStage(${idx}, this.value)">
+            <option value="فرز السيرة الذاتية" ${cand.stage === 'فرز السيرة الذاتية' ? 'selected' : ''}>فرز السيرة الذاتية</option>
+            <option value="مقابلة شخصية" ${cand.stage === 'مقابلة شخصية' ? 'selected' : ''}>مقابلة شخصية</option>
+            <option value="اختبار عملي" ${cand.stage === 'اختبار عملي' ? 'selected' : ''}>اختبار عملي</option>
+            <option value="مقبول مبدئياً" ${cand.stage === 'مقبول مبدئياً' ? 'selected' : ''}>مقبول مبدئياً</option>
+            <option value="مرفوض" ${cand.stage === 'مرفوض' ? 'selected' : ''}>مرفوض</option>
+          </select>
+        ` : '<span style="color:#16a34a; font-weight:bold;">✔ تم التعيين</span>'}
+      </td>
+      <td style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${!cand.hired && cand.stage !== 'مرفوض' ? `
+          <button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#16a34a;" onclick="hireCandidate(${idx})">
+            ✅ تعيين كموظف
+          </button>
+        ` : ''}
+        <button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#dc2626;" onclick="deleteCandidate(${idx})">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// تحويل المرشح المقبول إلى موظف بنفس حقول addNewEmployee لديك تماماً
+function hireCandidate(idx) {
+  const cand = atsList[idx];
+  if (!cand || cand.hired) return;
+
+  const finalSalary = Number(prompt(`تأكيد تعيين (${cand.name}) في وظيفة (${cand.job}).\nأدخل المرتب الشامل المتفق عليه:`, cand.expectedSalary || '3000'));
+  if (isNaN(finalSalary) || finalSalary <= 0) return;
+
+  const empCode = prompt(`أدخل الكود الوظيفي للموظف الجديد:`, String(emps.length + 101)).trim();
+  if (!empCode) return;
+  if (emps.some(e => e.code === empCode)) return alert('هذا الكود الوظيفي مسجل لموظف آخر!');
+
+  const dept = prompt(`أدخل القسم / الإدارة:`, 'الإنتاج') || 'عام';
+
+  emps.push({
+    code: empCode,
+    name: cand.name,
+    dept: dept,
+    job: cand.job,
+    date: new Date().toISOString().split('T')[0],
+    nid: '',
+    ins: '',
+    insBasic: 3500,
+    basic: finalSalary,
+    addr: cand.phone || '',
+    bal: 21,
+    photo: '',
+    status: 'نشط',
+    docs: [0, 0, 0, 0, 0, 0]
+  });
+
+  if (typeof logs !== 'undefined' && typeof getPeriodKey === 'function') {
+    logs.unshift({
+      period: getPeriodKey(),
+      name: cand.name,
+      type: 'تعيين موظف جديد',
+      note: `كود: ${empCode} (من نظام التوظيف ATS)`
+    });
+  }
+
+  cand.hired = true;
+  cand.stage = 'تم التعيين';
+
+  saveAll();
+  renderATSList();
+  alert(`مبروك! تم تعيين ${cand.name} بنجاح وإضافته إلى قاعدة بيانات الموظفين بكود (${empCode}).`);
+}
+
+function deleteCandidate(idx) {
+  if (!confirm('هل أنت متأكد من حذف هذا المتقدم؟')) return;
+  atsList.splice(idx, 1);
+  saveAll();
+  renderATSList();
+}
+
+// === دوال وحدة السلف والأقساط الشهرية (Loans) ===
+let loansList = JSON.parse(localStorage.getItem('hrpro_loans') || '[]');
+
+function loadLoanEmployees() {
+  const select = document.getElementById('loan-emp-id');
+  if (!select || typeof emps === 'undefined') return;
+  select.innerHTML = '<option value="">-- اختر الموظف --</option>';
+  emps.forEach((emp, idx) => {
+    if (emp.status !== 'مصفى / منتهي الخدمة') {
+      select.innerHTML += `<option value="${idx}">${emp.code || (idx + 1)} - ${emp.name}</option>`;
+    }
+  });
+}
+
+function addNewLoan() {
+  const empIdx = document.getElementById('loan-emp-id').value;
+  const totalAmount = Number(document.getElementById('loan-amount').value);
+  const months = Number(document.getElementById('loan-months').value);
+  const startMonth = document.getElementById('loan-start').value;
+
+  if (empIdx === '' || isNaN(totalAmount) || totalAmount <= 0 || isNaN(months) || months <= 0 || !startMonth) {
+    alert('يرجى إدخال جميع بيانات السلفة وعدد الأقساط بشكل صحيح.');
+    return;
+  }
+
+  const emp = emps[Number(empIdx)];
+  if (!emp) return;
+
+  const installment = Math.ceil(totalAmount / months);
+
+  loansList.push({
+    id: Date.now(),
+    empIdx: Number(empIdx),
+    empCode: emp.code || (Number(empIdx) + 1),
+    empName: emp.name,
+    totalAmount,
+    months,
+    installment,
+    remaining: totalAmount,
+    startMonth,
+    paidMonths: []
+  });
+
+  document.getElementById('loan-amount').value = '';
+  document.getElementById('loan-months').value = '';
+
+  saveAll();
+  renderLoansList();
+  alert(`تم تسجيل سلفة بقيمة ${totalAmount} ج.م للموظف ${emp.name} بقسط شهري ${installment} ج.م.`);
+}
+
+function renderLoansList() {
+  loadLoanEmployees();
+  const tbody = document.getElementById('loans-records-body');
+  if (!tbody) return;
+
+  const currentPeriod = typeof getPeriodKey === 'function' ? getPeriodKey() : new Date().toISOString().slice(0, 7);
+
+  tbody.innerHTML = loansList.map((loan, idx) => {
+    const isFinished = loan.remaining <= 0;
+    const isPaidThisMonth = loan.paidMonths && loan.paidMonths.includes(currentPeriod);
+    const nextInstallment = Math.min(loan.installment, loan.remaining);
+
+    return `
+      <tr>
+        <td>${loan.empCode}</td>
+        <td style="font-weight:bold;">${loan.empName}</td>
+        <td>${loan.totalAmount} ج.م</td>
+        <td style="color:#2563eb; font-weight:bold;">${loan.installment} ج.م (${loan.months} شهر)</td>
+        <td style="color:${isFinished ? '#16a34a' : '#dc2626'}; font-weight:bold;">${loan.remaining} ج.م</td>
+        <td>${isFinished ? '<span style="color:#16a34a; font-weight:bold;">✔ مسددة بالكامل</span>' : 'نشطة'}</td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${!isFinished && !isPaidThisMonth ? `
+            <button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#d97706;" onclick="deductLoanInstallment(${idx})">
+              💸 تحصيل قسط (${nextInstallment} ج.م)
+            </button>
+          ` : (isPaidThisMonth && !isFinished ? '<span style="color:#16a34a; font-size:12px;">✔ حُصّل قسط الشهر</span>' : '')}
+          <button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#dc2626;" onclick="deleteLoan(${idx})">🗑</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function deductLoanInstallment(idx) {
+  const loan = loansList[idx];
+  if (!loan || loan.remaining <= 0) return;
+
+  const currentPeriod = typeof getPeriodKey === 'function' ? getPeriodKey() : new Date().toISOString().slice(0, 7);
+  if (loan.paidMonths && loan.paidMonths.includes(currentPeriod)) {
+    return alert('تم تحصيل قسط هذه الفترة بالفعل!');
+  }
+
+  const amountToDeduct = Math.min(loan.installment, loan.remaining);
+  loan.remaining -= amountToDeduct;
+  if (!loan.paidMonths) loan.paidMonths = [];
+  loan.paidMonths.push(currentPeriod);
+
+  // تسجيل القسط في سجل حركات الموظف logs
+  if (typeof logs !== 'undefined') {
+    logs.unshift({
+      period: currentPeriod,
+      name: loan.empName,
+      type: 'خصم قسط سلفة',
+      note: `قسط ${amountToDeduct} ج.م (المتبقي من السلفة: ${loan.remaining} ج.م)`
+    });
+  }
+
+  saveAll();
+  renderLoansList();
+  alert(`تم تحصيل قسط ${amountToDeduct} ج.م من ${loan.empName} وتسجيله في سجل الحركات. المتبقي: ${loan.remaining} ج.م.`);
+}
+
+function deleteLoan(idx) {
+  if (!confirm('هل أنت متأكد من حذف سجل هذه السلفة؟')) return;
+  loansList.splice(idx, 1);
+  saveAll();
+  renderLoansList();
+}
+// === دوال وحدة إدارة العُهد والأصول (Assets & Custody) ===
+let assetsList = JSON.parse(localStorage.getItem('hrpro_assets') || '[]');
+
+function loadAssetEmployees() {
+  const select = document.getElementById('asset-emp-id');
+  if (!select || typeof emps === 'undefined') return;
+  select.innerHTML = '<option value="">-- اختر الموظف المستلم --</option>';
+  emps.forEach((emp, idx) => {
+    if (emp.status !== 'مصفى / منتهي الخدمة') {
+      select.innerHTML += `<option value="${idx}">${emp.code || (idx + 1)} - ${emp.name}</option>`;
+    }
+  });
+}
+
+function addNewAsset() {
+  const empIdx = document.getElementById('asset-emp-id').value;
+  const itemName = document.getElementById('asset-name').value.trim();
+  const serial = document.getElementById('asset-serial').value.trim();
+  const value = Number(document.getElementById('asset-value').value || 0);
+  const handDate = document.getElementById('asset-date').value || new Date().toISOString().split('T')[0];
+
+  if (empIdx === '' || !itemName) {
+    alert('يرجى اختيار الموظف وإدخال اسم العُهدة أو الأصل.');
+    return;
+  }
+
+  const emp = emps[Number(empIdx)];
+  if (!emp) return;
+
+  assetsList.push({
+    id: Date.now(),
+    empIdx: Number(empIdx),
+    empCode: emp.code || (Number(empIdx) + 1),
+    empName: emp.name,
+    itemName,
+    serial,
+    value,
+    handDate,
+    returned: false,
+    returnDate: ''
+  });
+
+  if (typeof logs !== 'undefined' && typeof getPeriodKey === 'function') {
+    logs.unshift({
+      period: getPeriodKey(),
+      name: emp.name,
+      type: 'تسليم عُهدة',
+      note: `${itemName} ${serial ? `(سيريال: ${serial})` : ''}`
+    });
+  }
+
+  document.getElementById('asset-name').value = '';
+  document.getElementById('asset-serial').value = '';
+  document.getElementById('asset-value').value = '';
+
+  saveAll();
+  renderAssetsList();
+  alert(`تم تسجيل تسليم العُهدة (${itemName}) للموظف ${emp.name} بنجاح!`);
+}
+
+function renderAssetsList() {
+  loadAssetEmployees();
+  const tbody = document.getElementById('assets-records-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = assetsList.map((item, idx) => `
+    <tr>
+      <td>${item.empCode}</td>
+      <td style="font-weight:bold;">${item.empName}</td>
+      <td style="font-weight:bold; color:#1e40af;">${item.itemName}</td>
+      <td>${item.serial || '—'}</td>
+      <td>${item.value} ج.م</td>
+      <td>${item.handDate}</td>
+      <td>
+        ${item.returned 
+          ? `<span style="color:#16a34a; font-weight:bold;">✔ مستردة (${item.returnDate})</span>` 
+          : '<span style="color:#d97706; font-weight:bold;">⚠ في عهدة الموظف</span>'}
+      </td>
+      <td style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${!item.returned ? `
+          <button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#16a34a;" onclick="returnAsset(${idx})">
+            📥 إخلاء واستلام
+          </button>
+        ` : ''}
+        <button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#dc2626;" onclick="deleteAsset(${idx})">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function returnAsset(idx) {
+  const item = assetsList[idx];
+  if (!item || item.returned) return;
+
+  if (!confirm(`تأكيد استلام العُهدة (${item.itemName}) بحالة سليمة من الموظف (${item.empName})؟`)) return;
+
+  item.returned = true;
+  item.returnDate = new Date().toISOString().split('T')[0];
+
+  if (typeof logs !== 'undefined' && typeof getPeriodKey === 'function') {
+    logs.unshift({
+      period: getPeriodKey(),
+      name: item.empName,
+      type: 'استرداد وإخلاء عُهدة',
+      note: `${item.itemName} ${item.serial ? `(سيريال: ${item.serial})` : ''}`
+    });
+  }
+
+  saveAll();
+  renderAssetsList();
+  alert(`تم إخلاء طرف الموظف ${item.empName} من عُهدة (${item.itemName}).`);
+}
+
+function deleteAsset(idx) {
+  if (!confirm('هل أنت متأكد من حذف سجل هذه العُهدة؟')) return;
+  assetsList.splice(idx, 1);
+  saveAll();
+  renderAssetsList();
+}
+// === دوال وحدة إدارة الإجازات والأذونات المتقدمة (Leaves) ===
+let leavesList = JSON.parse(localStorage.getItem('hrpro_leaves') || '[]');
+
+function loadLeaveEmployees() {
+  const select = document.getElementById('leave-emp-id');
+  if (!select || typeof emps === 'undefined') return;
+  select.innerHTML = '<option value="">-- اختر الموظف --</option>';
+  emps.forEach((emp, idx) => {
+    if (emp.status !== 'مصفى / منتهي الخدمة') {
+      select.innerHTML += `<option value="${idx}">${emp.code || (idx + 1)} - ${emp.name} (الرصيد: ${emp.bal ?? 21} يوم)</option>`;
+    }
+  });
+}
+
+function addNewLeave() {
+  const empIdx = document.getElementById('leave-emp-id').value;
+  const type = document.getElementById('leave-type').value;
+  const fromDate = document.getElementById('leave-from').value;
+  const days = Number(document.getElementById('leave-days').value);
+  const reason = document.getElementById('leave-reason').value.trim();
+
+  if (empIdx === '' || !fromDate || isNaN(days) || days <= 0) {
+    alert('يرجى اختيار الموظف وتحديد تاريخ البداية وعدد الأيام/الساعات.');
+    return;
+  }
+
+  const emp = emps[Number(empIdx)];
+  if (!emp) return;
+
+  leavesList.unshift({
+    id: Date.now(),
+    empIdx: Number(empIdx),
+    empCode: emp.code || (Number(empIdx) + 1),
+    empName: emp.name,
+    type,
+    fromDate,
+    days,
+    reason,
+    status: 'قيد المراجعة'
+  });
+
+  document.getElementById('leave-days').value = '';
+  document.getElementById('leave-reason').value = '';
+
+  saveAll();
+  renderLeavesList();
+  alert(`تم تسجيل طلب (${type}) للموظف ${emp.name} وهو الآن قيد المراجعة.`);
+}
+
+function renderLeavesList() {
+  loadLeaveEmployees();
+  const tbody = document.getElementById('leaves-records-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = leavesList.map((item, idx) => {
+    const isPending = item.status === 'قيد المراجعة';
+    const statusColor = item.status === 'مقبولة' ? '#16a34a' : (item.status === 'مرفوضة' ? '#dc2626' : '#d97706');
+
+    return `
+      <tr>
+        <td>${item.empCode}</td>
+        <td style="font-weight:bold;">${item.empName}</td>
+        <td>${item.type}</td>
+        <td>${item.fromDate}</td>
+        <td style="font-weight:bold;">${item.days} ${item.type === 'إذن انصراف / تأخير' ? 'ساعة' : 'يوم'}</td>
+        <td>${item.reason || '—'}</td>
+        <td style="color:${statusColor}; font-weight:bold;">${item.status}</td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${isPending ? `
+            <button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#16a34a;" onclick="approveLeave(${idx})">✔ اعتماد</button>
+            <button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#dc2626;" onclick="rejectLeave(${idx})">✖ رفض</button>
+          ` : ''}
+          <button class="btn btn-primary" style="padding:4px 8px; font-size:12px; background:#64748b;" onclick="deleteLeave(${idx})">🗑</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function approveLeave(idx) {
+  const item = leavesList[idx];
+  if (!item || item.status !== 'قيد المراجعة') return;
+
+  const emp = emps[item.empIdx];
+  // خصم من رصيد الإجازات السنوية إذا كانت إجازة سنوية أو عارضة
+  if (emp && (item.type === 'إجازة سنوية' || item.type === 'إجازة عارضة')) {
+    const currentBal = Number(emp.bal ?? 21);
+    if (currentBal < item.days && !confirm(`رصيد الموظف الحالي (${currentBal} يوم) أقل من المطلوب (${item.days} يوم). هل تريد الاعتماد بالسالب؟`)) {
+      return;
+    }
+    emp.bal = currentBal - item.days;
+  }
+
+  item.status = 'مقبولة';
+
+  if (typeof logs !== 'undefined' && typeof getPeriodKey === 'function') {
+    logs.unshift({
+      period: getPeriodKey(),
+      name: item.empName,
+      type: `اعتماد ${item.type}`,
+      note: `المدة: ${item.days} بدءاً من ${item.fromDate} ${emp ? `(الرصيد المتبقي: ${emp.bal} يوم)` : ''}`
+    });
+  }
+
+  saveAll();
+  renderLeavesList();
+  alert(`تم اعتماد طلب ${item.empName} وتحديث رصيد إجازاته تلقائياً!`);
+}
+
+function rejectLeave(idx) {
+  const item = leavesList[idx];
+  if (!item) return;
+  item.status = 'مرفوضة';
+  saveAll();
+  renderLeavesList();
+}
+
+function deleteLeave(idx) {
+  if (!confirm('هل أنت متأكد من حذف هذا الطلب؟')) return;
+  leavesList.splice(idx, 1);
+  saveAll();
+  renderLeavesList();
+}
+// === دوال وحدة مركز التنبيهات الذكية والامتثال (Smart Alerts) ===
+function renderSmartAlerts() {
+  const tbody = document.getElementById('alerts-records-body');
+  const countEl = document.getElementById('alerts-total-count');
+  if (!tbody) return;
+
+  const alerts = [];
+  const today = new Date();
+  const currentPeriod = typeof getPeriodKey === 'function' ? getPeriodKey() : today.toISOString().slice(0, 7);
+
+  // 1. فحص مسوغات التعيين وفترة الاختبار (90 يوم) للموظفين النشطين
+  if (typeof emps !== 'undefined') {
+    emps.forEach(emp => {
+      if (emp.status === 'مصفى / منتهي الخدمة') return;
+
+      // فحص المسوغات الناقصة
+      if (Array.isArray(emp.docs)) {
+        const missingCount = emp.docs.filter(d => d === 0).length;
+        if (missingCount > 0) {
+          alerts.push({
+            priority: 'متوسطة 🟡',
+            category: 'مسوغات التعيين',
+            empName: `${emp.code || ''} - ${emp.name}`,
+            details: `ينقصه (${missingCount}) من أصل (${emp.docs.length}) مستندات تعيين`,
+            actionPage: 'p-docs-status',
+            actionLabel: 'مراجعة المسوغات'
+          });
+        }
+      }
+
+      // فحص فترة الاختبار (أقل من 90 يوم من تاريخ التعيين)
+      if (emp.date) {
+        const joinDate = new Date(emp.date);
+        const diffDays = Math.floor((today - joinDate) / (1000 * 60 * 60 * 24));
+        if (diffDays >= 0 && diffDays <= 90) {
+          alerts.push({
+            priority: 'معلومة 🔵',
+            category: 'فترة الاختبار (90 يوم)',
+            empName: `${emp.code || ''} - ${emp.name}`,
+            details: `مر ${diffDays} يوم على التعيين (متبقي ${90 - diffDays} يوم لانتهاء الاختبار)`,
+            actionPage: 'p-kpi',
+            actionLabel: 'إجراء تقييم'
+          });
+        }
+      }
+    });
+  }
+
+  // 2. فحص أقساط السلف المستحقة للشهر الحالي ولم تُحصّل بعد
+  if (typeof loansList !== 'undefined') {
+    loansList.forEach(loan => {
+      if (loan.remaining > 0 && (!loan.paidMonths || !loan.paidMonths.includes(currentPeriod))) {
+        alerts.push({
+          priority: 'عاجلة 🔴',
+          category: 'قسط سلفة مستحق',
+          empName: `${loan.empCode} - ${loan.empName}`,
+          details: `قسط شهر (${currentPeriod}) بقيمة ${Math.min(loan.installment, loan.remaining)} ج.م لم يُحصّل بعد`,
+          actionPage: 'p-loans',
+          actionLabel: 'تحصيل القسط'
+        });
+      }
+    });
+  }
+
+  // 3. فحص طلبات الإجازات المعلقة
+  if (typeof leavesList !== 'undefined') {
+    leavesList.forEach(lv => {
+      if (lv.status === 'قيد المراجعة') {
+        alerts.push({
+          priority: 'عاجلة 🔴',
+          category: 'طلب إجازة معلق',
+          empName: `${lv.empCode} - ${lv.empName}`,
+          details: `طلب (${lv.type}) لمدة ${lv.days} بدءاً من ${lv.fromDate}`,
+          actionPage: 'p-leaves',
+          actionLabel: 'اتخاذ قرار'
+        });
+      }
+    });
+  }
+
+  if (countEl) countEl.innerText = `${alerts.length} تنبيه نشط`;
+
+  if (alerts.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:#16a34a; font-weight:bold;">🎉 ممتاز! لا توجد أي تنبيهات أو إجراءات معلقة حالياً.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = alerts.map(a => `
+    <tr>
+      <td style="font-weight:bold;">${a.priority}</td>
+      <td>${a.category}</td>
+      <td style="font-weight:bold;">${a.empName}</td>
+      <td>${a.details}</td>
+      <td>
+        <button class="btn btn-primary" style="padding:4px 10px; font-size:12px;" onclick="openPage('${a.actionPage}', null)">
+          ${a.actionLabel} ⬅
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+// === دوال وحدة مفردات المرتب وقسيمة الراتب (Payslip) ===
+function loadPayslipEmployees() {
+  const select = document.getElementById('payslip-emp-id');
+  if (!select || typeof emps === 'undefined') return;
+  select.innerHTML = '<option value="">-- اختر الموظف --</option>';
+  emps.forEach((emp, idx) => {
+    if (emp.status !== 'مصفى / منتهي الخدمة') {
+      select.innerHTML += `<option value="${idx}">${emp.code || (idx + 1)} - ${emp.name}</option>`;
+    }
+  });
+}
+
+function generateEmployeePayslip() {
+  const empIdx = document.getElementById('payslip-emp-id').value;
+  const previewBox = document.getElementById('payslip-preview-box');
+  if (empIdx === '' || !previewBox) {
+    alert('يرجى اختيار الموظف أولاً.');
+    return;
+  }
+
+  const emp = emps[Number(empIdx)];
+  if (!emp) return;
+
+  const period = typeof getPeriodKey === 'function' ? getPeriodKey() : new Date().toISOString().slice(0, 7);
+  const rec = (typeof getMonthRecord === 'function') ? getMonthRecord(emp.code) : { ot: 0, bon: 0, ded: 0, pres: 22, ann: 0, cas: 0, abs: 0 };
+
+  const basic = Number(emp.basic || 0);
+  const ot = Number(rec.ot || 0);
+  const bon = Number(rec.bon || 0);
+  const ded = Number(rec.ded || 0);
+  const gross = basic + ot + bon;
+  const net = Math.max(0, gross - ded);
+
+  const companyName = (typeof cfg !== 'undefined' && cfg.compName) ? cfg.compName : 'HR Pro System';
+
+  previewBox.style.display = 'block';
+  previewBox.innerHTML = `
+    <div id="printable-payslip" style="border: 2px solid #1e293b; border-radius: 10px; padding: 20px; background: #fff; max-width: 650px; margin: 0 auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 15px;">
+        <div>
+          <h3 style="margin: 0; color: #1e293b;">${companyName}</h3>
+          <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">بيان مفردات مرتب شهري (Payslip)</p>
+        </div>
+        <div style="text-align: left;">
+          <span style="background: #eff6ff; color: #1d4ed8; padding: 5px 10px; border-radius: 6px; font-weight: bold;">فترة: ${period}</span>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 14px;">
+        <div><strong>اسم الموظف:</strong> ${emp.name}</div>
+        <div><strong>الكود الوظيفي:</strong> ${emp.code || '—'}</div>
+        <div><strong>الإدارة / القسم:</strong> ${emp.dept || '—'}</div>
+        <div><strong>المسمى الوظيفي:</strong> ${emp.job || '—'}</div>
+        <div><strong>أيام الحضور:</strong> ${rec.pres ?? 22} يوم</div>
+        <div><strong>رصيد الإجازات المتبقي:</strong> ${emp.bal ?? 21} يوم</div>
+      </div>
+
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 14px;">
+        <thead>
+          <tr style="background: #1e293b; color: #fff;">
+            <th style="padding: 8px; text-align: right;">البيان</th>
+            <th style="padding: 8px; text-align: left;">المبلغ (ج.م)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px;">المرتب الشامل الأساسي</td><td style="padding: 8px; text-align: left;">${basic.toLocaleString()}</td></tr>
+          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px;">إضافي / ساعات عمل إضافية</td><td style="padding: 8px; text-align: left; color: #16a34a;">+ ${ot.toLocaleString()}</td></tr>
+          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px;">مكافآت وحوافز</td><td style="padding: 8px; text-align: left; color: #16a34a;">+ ${bon.toLocaleString()}</td></tr>
+          <tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding: 8px;">إجمالي الاستقطاعات والخصومات / السلف</td><td style="padding: 8px; text-align: left; color: #dc2626;">- ${ded.toLocaleString()}</td></tr>
+          <tr style="background: #f0fdf4; font-weight: bold; font-size: 16px;">
+            <td style="padding: 10px; color: #15803d;">صافي الراتب المستحق للصرف</td>
+            <td style="padding: 10px; text-align: left; color: #15803d;">${net.toLocaleString()} ج.م</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;" class="no-print">
+        <button class="btn btn-primary" style="background: #1e293b;" onclick="printPayslipDiv()">🖨 طباعة القسيمة</button>
+        <button class="btn btn-primary" style="background: #16a34a;" onclick="sharePayslipWhatsApp('${emp.name}', '${period}', ${basic}, ${ot + bon}, ${ded}, ${net}, '${emp.addr || ''}')">📱 إرسال واتساب</button>
+      </div>
+    </div>
+  `;
+}
+
+function printPayslipDiv() {
+  const content = document.getElementById('printable-payslip').innerHTML;
+  const win = window.open('', '', 'width=800,height=700');
+  win.document.write(`<html dir="rtl"><head><title>مفردات مرتب</title><style>body{font-family:sans-serif;padding:20px;} .no-print{display:none !important;}</style></head><body>${content}</body></html>`);
+  win.document.close();
+  win.print();
+}
+
+function sharePayslipWhatsApp(name, period, basic, extras, ded, net, phone) {
+  const msg = `مرحباً *${name}*،\nإليك ملخص مفردات مرتب شهر *${period}*:\n• المرتب الأساسي: ${basic} ج.م\n• الإضافي والمكافآت: +${extras} ج.م\n• الخصومات والسلف: -${ded} ج.م\n• *صافي المستحق: ${net} ج.م*\nمع تحيات إدارة الموارد البشرية.`;
+  const cleanPhone = String(phone).replace(/\D/g, '');
+  const waPhone = cleanPhone.startsWith('01') ? `2${cleanPhone}` : cleanPhone;
+  const url = waPhone.length >= 11 ? `https://wa.me{waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me{encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+// === دوال وحدة لوحة التحليلات الإحصائية للإدارة العليا (HR Analytics) ===
+function renderHRAnalytics() {
+  const activeEmps = (typeof emps !== 'undefined') ? emps.filter(e => e.status !== 'مصفى / منتهي الخدمة') : [];
+  const totalEmps = activeEmps.length;
+  const totalPayroll = activeEmps.reduce((sum, e) => sum + Number(e.basic || 0), 0);
+  const avgSalary = totalEmps ? Math.round(totalPayroll / totalEmps) : 0;
+
+  // إجمالي المتبقي من السلف النشطة
+  const activeLoansTotal = (typeof loansList !== 'undefined') 
+    ? loansList.reduce((sum, l) => sum + Number(l.remaining || 0), 0) : 0;
+
+  // متوسط تقييم الأداء KPIs
+  const avgKPI = (typeof kpis !== 'undefined' && kpis.length)
+    ? Math.round(kpis.reduce((sum, k) => sum + Number(k.score || 0), 0) / kpis.length) : 0;
+
+  // تحديث البطاقات العلوية
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+  setTxt('ana-total-emps', `${totalEmps} موظف`);
+  setTxt('ana-total-payroll', `${totalPayroll.toLocaleString()} ج.م`);
+  setTxt('ana-avg-salary', `${avgSalary.toLocaleString()} ج.م`);
+  setTxt('ana-active-loans', `${activeLoansTotal.toLocaleString()} ج.م`);
+  setTxt('ana-avg-kpi', `${avgKPI}%`);
+
+  // تحليل التوزيع حسب الإدارات / الأقسام
+  const deptMap = {};
+  activeEmps.forEach(emp => {
+    const dept = (emp.dept || 'غير محدد').trim();
+    if (!deptMap[dept]) deptMap[dept] = { count: 0, cost: 0 };
+    deptMap[dept].count += 1;
+    deptMap[dept].cost += Number(emp.basic || 0);
+  });
+
+  const tbody = document.getElementById('analytics-dept-body');
+  if (!tbody) return;
+
+  const depts = Object.keys(deptMap);
+  if (depts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:15px;">لا توجد بيانات موظفين نشطين لعرض التحليل.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = depts.map(dept => {
+    const data = deptMap[dept];
+    const pct = totalPayroll ? Math.round((data.cost / totalPayroll) * 100) : 0;
+    return `
+      <tr>
+        <td style="font-weight:bold;">${dept}</td>
+        <td>${data.count} موظف</td>
+        <td style="color:#1e40af; font-weight:bold;">${data.cost.toLocaleString()} ج.م</td>
+        <td>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="flex:1; background:#e2e8f0; height:8px; border-radius:4px; overflow:hidden;">
+              <div style="width:${pct}%; background:#2563eb; height:100%;"></div>
+            </div>
+            <span style="font-size:12px; font-weight:bold;">${pct}%</span>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+// === دوال وحدة بوابة الخدمة الذاتية للموظف (ESS Portal) ===
+let currentESSEmpIdx = null;
+
+function lookupEmployeeESS() {
+  const codeInput = document.getElementById('ess-emp-code').value.trim();
+  const dashboard = document.getElementById('ess-dashboard-box');
+  if (!codeInput || !dashboard) {
+    alert('يرجى إدخال الكود الوظيفي أولاً.');
+    return;
+  }
+
+  const empIdx = (typeof emps !== 'undefined') ? emps.findIndex(e => String(e.code) === String(codeInput)) : -1;
+  if (empIdx === -1) {
+    dashboard.style.display = 'none';
+    alert('لم يتم العثور على موظف بهذا الكود الوظيفي.');
+    return;
+  }
+
+  const emp = emps[empIdx];
+  if (emp.status === 'مصفى / منتهي الخدمة') {
+    dashboard.style.display = 'none';
+    alert('هذا الحساب الوظيفي منتهي الخدمة.');
+    return;
+  }
+
+  currentESSEmpIdx = empIdx;
+
+  // حساب السلف المتبقية للموظف
+  const empLoans = (typeof loansList !== 'undefined')
+    ? loansList.filter(l => String(l.empCode) === String(emp.code)).reduce((s, l) => s + Number(l.remaining || 0), 0) : 0;
+
+  // حساب العهد غير المستردة
+  const empAssets = (typeof assetsList !== 'undefined')
+    ? assetsList.filter(a => String(a.empCode) === String(emp.code) && !a.returned).length : 0;
+
+  // آخر تقييم أداء
+  const empKPIs = (typeof kpis !== 'undefined') ? kpis.filter(k => String(k.empCode) === String(emp.code)) : [];
+  const lastScore = empKPIs.length ? `${empKPIs[empKPIs.length - 1].score}% (${empKPIs[empKPIs.length - 1].grade})` : 'لا يوجد تقييم بعد';
+
+  document.getElementById('ess-welcome-name').innerText = `أهلاً بك، ${emp.name} (${emp.job || 'موظف'} - ${emp.dept || ''})`;
+  document.getElementById('ess-leave-bal').innerText = `${emp.bal ?? 21} يوم`;
+  document.getElementById('ess-loan-rem').innerText = `${empLoans.toLocaleString()} ج.م`;
+  document.getElementById('ess-assets-cnt').innerText = `${empAssets} عُهدة`;
+  document.getElementById('ess-last-kpi').innerText = lastScore;
+
+  dashboard.style.display = 'block';
+  renderESSMyRequests(emp.code);
+}
+
+function submitESSLeaveRequest() {
+  if (currentESSEmpIdx === null) return;
+  const emp = emps[currentESSEmpIdx];
+  if (!emp) return;
+
+  const type = document.getElementById('ess-req-type').value;
+  const fromDate = document.getElementById('ess-req-date').value;
+  const days = Number(document.getElementById('ess-req-days').value);
+  const reason = document.getElementById('ess-req-reason').value.trim();
+
+  if (!fromDate || isNaN(days) || days <= 0) {
+    alert('يرجى تحديد تاريخ البداية والمدة بشكل صحيح.');
+    return;
+  }
+
+  if (typeof leavesList === 'undefined') window.leavesList = [];
+  leavesList.unshift({
+    id: Date.now(),
+    empIdx: currentESSEmpIdx,
+    empCode: emp.code,
+    empName: emp.name,
+    type,
+    fromDate,
+    days,
+    reason: reason ? `[بوابة الموظف] ${reason}` : '[بوابة الموظف]',
+    status: 'قيد المراجعة'
+  });
+
+  document.getElementById('ess-req-days').value = '';
+  document.getElementById('ess-req-reason').value = '';
+
+  saveAll();
+  renderESSMyRequests(emp.code);
+  alert('تم إرسال طلبك بنجاح إلى إدارة الموارد البشرية وهو الآن قيد المراجعة!');
+}
+
+function renderESSMyRequests(empCode) {
+  const tbody = document.getElementById('ess-my-requests-body');
+  if (!tbody || typeof leavesList === 'undefined') return;
+
+  const myReqs = leavesList.filter(l => String(l.empCode) === String(empCode));
+  if (myReqs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:12px;">لا توجد طلبات سابقة مسجلة.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = myReqs.map(r => {
+    const color = r.status === 'مقبولة' ? '#16a34a' : (r.status === 'مرفوضة' ? '#dc2626' : '#d97706');
+    return `
+      <tr>
+        <td>${r.type}</td>
+        <td>${r.fromDate}</td>
+        <td>${r.days}</td>
+        <td style="color:${color}; font-weight:bold;">${r.status}</td>
+      </tr>
+    `;
+  }).join('');
 }
 
 function resetForNewCompany() {
@@ -1637,6 +3077,14 @@ async function verifyClientSubscription(codeInput) {
       if (b.emps) { emps = b.emps; localStorage.setItem('hrpro_emps', JSON.stringify(emps)); }
       if (b.monthlyData) { monthlyData = b.monthlyData; localStorage.setItem('hrpro_monthly', JSON.stringify(monthlyData)); }
       if (b.logs) { logs = b.logs; localStorage.setItem('hrpro_logs', JSON.stringify(logs)); }
+if (b.kpis) { kpis = b.kpis; localStorage.setItem('hrpro_kpis', JSON.stringify(kpis)); }
+if (b.atsList) { atsList = b.atsList; localStorage.setItem('hrpro_ats', JSON.stringify(atsList)); }
+if (b.loansList) { loansList = b.loansList; localStorage.setItem('hrpro_loans', JSON.stringify(loansList)); }
+if (b.assetsList) { assetsList = b.assetsList; localStorage.setItem('hrpro_assets', JSON.stringify(assetsList)); }
+if (b.leavesList) { leavesList = b.leavesList; localStorage.setItem('hrpro_leaves', JSON.stringify(leavesList)); }
+
+
+     
       if (typeof renderAll === 'function') renderAll();
     }
 
