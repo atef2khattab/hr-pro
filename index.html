@@ -965,7 +965,8 @@ if (compCode) {
     logs.unshift({ period: getPeriodKey(), name: 'شيت البصمة اليومي', type: 'سحب دخول وانصراف', note: `قراءة ${count} يوم عمل فريد` });
     saveAll();
     renderAll();
-    alert(`✅ تم سحب وعرض حركات البصمة بنجاح (بعد دمج البصمات المكررة)!`);
+      alert('Done!');
+
   };
 async function exportCustomEvaluation() {
   const compCode = localStorage.getItem('hrpro_client_code');
