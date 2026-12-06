@@ -1000,11 +1000,13 @@ window.exportCustomEvaluation = async function() {
     summary[row.emp_id].overtime += (Number(row.overtime_hours) || 0);
   });
 
-  let csv = '\uFEFFكود العامل,اسم العامل,إجمالي أيام الحضور,أيام الانضباط,أيام التأخير,إجمالي ساعات الإضافي,نسبة الانضباط %\n';
-  Object.values(summary).forEach(s => {
+    let csv = '\uFEFFكود العامل;اسم العامل;إجمالي أيام الحضور;أيام الانضباط;أيام التأخير;إجمالي ساعات الإضافي;نسبة الانضباط %\n';
+
+    Object.values(summary).forEach(s => {
     const rate = s.totalDays > 0 ? Math.round((s.onTime / s.totalDays) * 100) : 0;
-    csv += `"${s.code}","${s.name}",${s.totalDays},${s.onTime},${s.lateDays},${s.overtime},${rate}%\n`;
+    csv += `"${s.code}";"${s.name}";${s.totalDays};${s.onTime};${s.lateDays};${s.overtime};${rate}%\n`;
   });
+
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
