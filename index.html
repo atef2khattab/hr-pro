@@ -538,22 +538,23 @@
       <button class="btn btn-primary no-print" style="background: #1e293b;" onclick="window.print()">🖨 طباعة الدليل</button>
     </div>
 
-        <!-- كروكي تفاعلي لدورة العمل في النظام -->
+          <!-- كروكي تفاعلي لدورة العمل في النظام -->
     <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 15px; margin-bottom: 20px;">
-      <h4 style="margin: 0 0 12px; color: #0f172a; text-align: center;">🗺️ كروكي دورة العمل المتكاملة (اضغط للانتقال المباشر)</h4>
+      <h4 style="margin: 0 0 12px; color: #0f172a; text-align: center;">🗺️ كروكي دورة العمل المتكاملة (اضغط على أي خطوة لعرض رسمها التوضيحي)</h4>
       <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 13px; font-weight: bold;">
-        <button onclick="openPage('p-home', null)" style="background: #dbeafe; color: #1e40af; padding: 8px 12px; border-radius: 8px; border: 1px solid #93c5fd; cursor: pointer; font-weight: bold;">1️⃣ الرئيسية وكود الشركة</button>
+        <button onclick="showGuideMockup(1)" style="background: #dbeafe; color: #1e40af; padding: 8px 12px; border-radius: 8px; border: 1px solid #93c5fd; cursor: pointer; font-weight: bold;">1️⃣ الرئيسية وكود الشركة</button>
         <span>⬅️</span>
-        <button onclick="openPage('p-employees', null)" style="background: #e0e7ff; color: #3730a3; padding: 8px 12px; border-radius: 8px; border: 1px solid #a5b4fc; cursor: pointer; font-weight: bold;">2️⃣ قاعدة بيانات الموظفين</button>
+        <button onclick="showGuideMockup(2)" style="background: #e0e7ff; color: #3730a3; padding: 8px 12px; border-radius: 8px; border: 1px solid #a5b4fc; cursor: pointer; font-weight: bold;">2️⃣ قاعدة بيانات الموظفين</button>
         <span>⬅️</span>
-        <button onclick="openPage('p-leaves', null)" style="background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px; border: 1px solid #fcd34d; cursor: pointer; font-weight: bold;">3️⃣ الحضور والإجازات</button>
+        <button onclick="showGuideMockup(3)" style="background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px; border: 1px solid #fcd34d; cursor: pointer; font-weight: bold;">3️⃣ الحضور والإجازات</button>
         <span>⬅️</span>
-        <button onclick="openPage('p-loans', null)" style="background: #fce7f3; color: #9d174d; padding: 8px 12px; border-radius: 8px; border: 1px solid #f9a8d4; cursor: pointer; font-weight: bold;">4️⃣ السلف وتقييم الأداء</button>
+        <button onclick="showGuideMockup(4)" style="background: #fce7f3; color: #9d174d; padding: 8px 12px; border-radius: 8px; border: 1px solid #f9a8d4; cursor: pointer; font-weight: bold;">4️⃣ السلف وتقييم الأداء</button>
         <span>⬅️</span>
-        <button onclick="openPage('p-payroll', null)" style="background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 8px; border: 1px solid #86efac; cursor: pointer; font-weight: bold;">5️⃣ مسير الرواتب الشهري</button>
+        <button onclick="showGuideMockup(5)" style="background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 8px; border: 1px solid #86efac; cursor: pointer; font-weight: bold;">5️⃣ مسير الرواتب الشهري</button>
       </div>
+      <!-- منطقة عرض الكروكي التمثيلي عند الضغط -->
+      <div id="guide-mockup-viewer" style="display: none; margin-top: 15px; padding-top: 12px; border-top: 1px solid #cbd5e1;"></div>
     </div>
-
 
     <!-- بطاقات الشرح التفصيلي لكل جزئية -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
@@ -2365,6 +2366,127 @@ function unlockAdminUI() {
   document.querySelectorAll('.sub-link').forEach(btn => btn.style.display = '');
   const lockBtn = document.getElementById('admin-lock-btn');
   if (lockBtn) { lockBtn.innerText = '🔒 وضع بوابة الموظف (قفل الإدارة)'; lockBtn.style.background = '#475569'; }
+}
+// === دالة عرض الكروكي التمثيلي التفاعلي في صفحة الدليل ===
+function showGuideMockup(step) {
+  const box = document.getElementById('guide-mockup-viewer');
+  if (!box) return;
+
+  const mockups = {
+    1: {
+      title: '1️⃣ كروكي شاشة البداية وربط الشركة (p-home)',
+      pageId: 'p-home',
+      pageLabel: 'انتقل إلى الصفحة الفعلية ⬅',
+      wireframe: `
+        <div style="border:2px solid #93c5fd; border-radius:8px; padding:12px; background:#fff;">
+          <div style="background:#1e3a8a; color:#fff; padding:6px 10px; border-radius:5px; font-size:12px; margin-bottom:10px;">الشريط العلوي: [ اختيار الشهر ▼ ] [ السنة: 2026 ] [ حالة المزامنة السحابية ☁️ ]</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <div style="border:1px dashed #2563eb; padding:8px; border-radius:6px; background:#eff6ff;">
+              <strong>🔑 مربع كود الشركة:</strong><br><small>أدخل كود الشركة الخاص بك واضغط (تفعيل / ربط) لحفظ واسترجاع بياناتك سحابياً.</small>
+            </div>
+            <div style="border:1px dashed #2563eb; padding:8px; border-radius:6px; background:#eff6ff;">
+              <strong>🏢 بيانات المنشأة:</strong><br><small>اكتب اسم الشركة/المصنع ليظهر تلقائياً في ترويسة التقارير ومفردات المرتب.</small>
+            </div>
+          </div>
+          <div style="background:#f1f5f9; padding:8px; border-radius:6px; font-size:12px; color:#334155;">
+            💡 <strong>خطوات التنفيذ:</strong> 1. أدخل كود الشركة ⬅ 2. حدد الشهر والسنة من الأعلى ⬅ 3. انتقل لقاعدة بيانات الموظفين.
+          </div>
+        </div>`
+    },
+    2: {
+      title: '2️⃣ كروكي شاشة قاعدة بيانات الموظفين والتوظيف (p-employees / p-ats)',
+      pageId: 'p-employees',
+      pageLabel: 'انتقل إلى قاعدة الموظفين ⬅',
+      wireframe: `
+        <div style="border:2px solid #a5b4fc; border-radius:8px; padding:12px; background:#fff;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+            <span style="border:1px solid #cbd5e1; padding:4px 8px; border-radius:4px; font-size:12px;">[ الكود الوظيفي ]</span>
+            <span style="border:1px solid #cbd5e1; padding:4px 8px; border-radius:4px; font-size:12px;">[ اسم الموظف ]</span>
+            <span style="border:1px solid #cbd5e1; padding:4px 8px; border-radius:4px; font-size:12px;">[ القسم / الوظيفة ]</span>
+            <span style="border:1px solid #cbd5e1; padding:4px 8px; border-radius:4px; font-size:12px;">[ المرتب الشامل ]</span>
+            <span style="background:#4f46e5; color:#fff; padding:4px 10px; border-radius:4px; font-size:12px;">+ حفظ الموظف</span>
+          </div>
+          <div style="border:1px solid #e2e8f0; border-radius:6px; overflow:hidden; font-size:12px; margin-bottom:8px;">
+            <div style="background:#e0e7ff; padding:6px; font-weight:bold;">جدول الموظفين: الكود | الاسم | القسم | الراتب | رصيد الإجازات | مسوغات التعيين</div>
+            <div style="padding:6px; color:#475569;">101 | أحمد محمد | الإنتاج | 6,000 ج.م | 21 يوم | [✔ ✘ ✔]</div>
+          </div>
+          <div style="background:#f1f5f9; padding:8px; border-radius:6px; font-size:12px; color:#334155;">
+            💡 <strong>ملاحظة:</strong> يمكنك أيضاً تسجيل المتقدمين في <strong>التوظيف (ATS)</strong> والضغط على <strong>تعيين كموظف</strong> لنقلهم هنا تلقائياً.
+          </div>
+        </div>`
+    },
+    3: {
+      title: '3️⃣ كروكي شاشة الحضور والإجازات والعُهد (p-leaves / p-assets)',
+      pageId: 'p-leaves',
+      pageLabel: 'انتقل إلى إدارة الإجازات ⬅',
+      wireframe: `
+        <div style="border:2px solid #fcd34d; border-radius:8px; padding:12px; background:#fff;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+            <span style="border:1px solid #cbd5e1; padding:4px 8px; border-radius:4px; font-size:12px;">[ اختر الموظف ▼ ]</span>
+            <span style="border:1px solid #cbd5e1; padding:4px 8px; border-radius:4px; font-size:12px;">[ نوع الإجازة ▼ ]</span>
+            <span style="border:1px solid #cbd5e1; padding:4px 8px; border-radius:4px; font-size:12px;">[ التاريخ والمدة ]</span>
+            <span style="background:#d97706; color:#fff; padding:4px 10px; border-radius:4px; font-size:12px;">+ تقديم الطلب</span>
+          </div>
+          <div style="border:1px solid #e2e8f0; border-radius:6px; padding:8px; font-size:12px; margin-bottom:8px;">
+            <strong>سجل الطلبات:</strong> أحمد محمد — إجازة سنوية (2 يوم) — <span style="color:#d97706;">قيد المراجعة</span> ⬅
+            <span style="background:#16a34a; color:#fff; padding:2px 6px; border-radius:4px;">✔ اعتماد</span>
+          </div>
+          <div style="background:#fef3c7; padding:8px; border-radius:6px; font-size:12px; color:#92400e;">
+            ⚡ <strong>التأثير التلقائي:</strong> بمجرد الضغط على <strong>اعتماد</strong>، تُخصم الأيام من رصيد إجازات الموظف وتُسجل في سجل الحركات.
+          </div>
+        </div>`
+    },
+    4: {
+      title: '4️⃣ كروكي شاشة السلف وتقييم الأداء (p-loans / p-kpi)',
+      pageId: 'p-loans',
+      pageLabel: 'انتقل إلى السلف والأقساط ⬅',
+      wireframe: `
+        <div style="border:2px solid #f9a8d4; border-radius:8px; padding:12px; background:#fff;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; font-size:12px;">
+            <div style="border:1px solid #fbcfe8; padding:8px; border-radius:6px; background:#fdf2f8;">
+              <strong>💳 السلف والأقساط:</strong><br>
+              أدخل إجمالي السلفة وعدد الشهور ⬅ يحسب القسط آلياً ⬅ اضغط <span style="background:#d97706; color:#fff; padding:1px 5px; border-radius:3px;">💸 تحصيل قسط</span>.
+            </div>
+            <div style="border:1px solid #fbcfe8; padding:8px; border-radius:6px; background:#fdf2f8;">
+              <strong>🎯 تقييم الأداء (KPI):</strong><br>
+              أدخل درجات الأداء ⬅ يقترح النظام مكافأة ⬅ اضغط <span style="background:#16a34a; color:#fff; padding:1px 5px; border-radius:3px;">💰 صرف كمكافأة</span>.
+            </div>
+          </div>
+          <div style="background:#fce7f3; padding:8px; border-radius:6px; font-size:12px; color:#9d174d;">
+            ⚡ <strong>التكامل المالي:</strong> أي قسط سلفة يُحصّل أو مكافأة تُصرف تُرحّل فوراً إلى <strong>مسير الرواتب الشهري</strong> بدون إدخال يدوي!
+          </div>
+        </div>`
+    },
+    5: {
+      title: '5️⃣ كروكي مسير الرواتب وقسيمة Payslip (p-payroll / p-payslip)',
+      pageId: 'p-payroll',
+      pageLabel: 'انتقل إلى مسير الرواتب ⬅',
+      wireframe: `
+        <div style="border:2px solid #86efac; border-radius:8px; padding:12px; background:#fff;">
+          <div style="border:1px solid #bbf7d0; border-radius:6px; overflow:hidden; font-size:12px; margin-bottom:8px;">
+            <div style="background:#dcfce7; padding:6px; font-weight:bold;">مسير الرواتب: الموظف | الأساسي | الحضور | الإضافي (+) | المكافآت (+) | الخصومات والسلف (-) | الصافي</div>
+            <div style="padding:6px; color:#166534;">أحمد محمد | 6,000 | 22 يوم | +400 | +500 | -300 | <strong>6,600 ج.م</strong></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px;">
+            <span style="background:#1e293b; color:#fff; padding:4px 8px; border-radius:4px;">🖨 طباعة المسير / القسيمة</span>
+            <span style="background:#16a34a; color:#fff; padding:4px 8px; border-radius:4px;">📱 إرسال Payslip واتساب</span>
+            <span style="background:#0284c7; color:#fff; padding:4px 8px; border-radius:4px;">📥 تصدير Excel</span>
+          </div>
+        </div>`
+    }
+  };
+
+  const item = mockups[step];
+  if (!item) return;
+
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <strong style="color:#0f172a; font-size:14px;">${item.title}</strong>
+      <button onclick="openPage('${item.pageId}', null)" class="btn btn-primary" style="padding:4px 10px; font-size:12px;">${item.pageLabel}</button>
+    </div>
+    ${item.wireframe}
+  `;
 }
 
 function resetForNewCompany() {
