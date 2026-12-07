@@ -698,6 +698,28 @@
         </table>
       </div>
     </div>
+    <hr style="margin: 20px 0; border-color: #e2e8f0;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+      <div style="background: #fffbeb; border: 1px solid #fde68a; border-right: 4px solid #d97706; border-radius: 8px; padding: 14px;">
+        <h4 style="margin: 0 0 8px; color: #92400e;">⚠️ لائحة الشركة وتعليمات السلامة والأمان</h4>
+        <div id="ess-policy-display" style="font-size: 13px; color: #334155; white-space: pre-line; line-height: 1.7;"></div>
+      </div>
+      <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-right: 4px solid #0284c7; border-radius: 8px; padding: 14px;">
+        <h4 style="margin: 0 0 8px; color: #0369a1;">💡 صندوق المقترحات والشكاوى السري</h4>
+        <div style="display: grid; gap: 8px;">
+          <select id="sug-type" style="padding: 6px; border-radius: 6px; border: 1px solid #cbd5e1;">
+            <option value="مقترح تطوير">💡 مقترح لتطوير العمل</option>
+            <option value="ملاحظة سلامة">🦺 ملاحظة سلامة وأمان</option>
+            <option value="شكوى سرية">🔒 شكوى أو تظلم</option>
+          </select>
+          <input type="text" id="sug-sender" placeholder="اسمك (اختياري - اتركه فارغاً للإرسال كمجهول)">
+          <textarea id="sug-message" rows="3" placeholder="اكتب مقترحك أو ملاحظتك هنا بكل سرية..." style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;"></textarea>
+          <button class="btn btn-primary" onclick="submitEmployeeSuggestion()">📨 إرسال للإدارة</button>
+        </div>
+      </div>
+    </div>
+
+
   </div>
 </div>
     
@@ -791,6 +813,24 @@
         <tbody id="alerts-records-body"></tbody>
       </table>
     </div>
+     <hr style="margin: 20px 0; border-color: #e2e8f0;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+      <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #cbd5e1;">
+        <h4 style="margin: 0 0 8px; color: #0f172a;">📜 تحرير لائحة الشركة وتعليمات الأمان</h4>
+        <textarea id="admin-policy-input" rows="5" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px;"></textarea>
+        <button class="btn btn-primary" style="margin-top: 8px;" onclick="saveCompanyPolicy()">💾 حفظ ونشر اللائحة للموظفين</button>
+      </div>
+      <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #cbd5e1;">
+        <h4 style="margin: 0 0 8px; color: #0f172a;">📬 صندوق مقترحات وشكاوى الموظفين الواردة</h4>
+        <div class="table-wrap" style="max-height: 220px;">
+          <table>
+            <thead><tr><th>التاريخ</th><th>النوع</th><th>المرسل</th><th>الرسالة</th><th>حذف</th></tr></thead>
+            <tbody id="admin-suggestions-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+   
   </div>
 </div>
     
@@ -1178,7 +1218,9 @@ localStorage.setItem('hrpro_leaves', JSON.stringify(leavesList));
       entryPin: localStorage.getItem('hrpro_entry_pin') || '',
       defaultMode: localStorage.getItem('hrpro_default_mode') || 'ess'
     };
-    saveDailyAttendance(currentCode, { cfg, emps, monthlyData, logs, kpis, atsList, loansList, assetsList, leavesList, securityCfg });
+        const companyPolicy = getCompanyPolicy();
+    saveDailyAttendance(currentCode, { cfg, emps, monthlyData, logs, kpis, atsList, loansList, assetsList, leavesList, securityCfg, companyPolicy, suggestionsList });
+
 
 
 
@@ -2771,6 +2813,77 @@ function applyAppLanguage(lang) {
 window.addEventListener('DOMContentLoaded', () => {
   if (currentLang === 'en') setTimeout(() => applyAppLanguage('en'), 350);
 });
+// === إدارة لائحة الشركة وتعليمات الأمان وصندوق المقترحات ===
+let suggestionsList = JSON.parse(localStorage.getItem('hrpro_suggestions') || '[]');
+const defaultPolicyText = `1. الالتزام بمواعيد الحضور والانصراف الرسمية وتسجيل البصمة يومياً.\n2. ارتداء مهمات الوقاية والسلامة المهنية (الخوذة، الحذاء الواقي، القفازات) داخل صالات الإنتاج.\n3. الحفاظ على نظافة مكان العمل والمعدات والإبلاغ الفوري عن أي عطل أو خطر.\n4. يُمنع التدخين تماماً داخل عنابر الإنتاج والمخازن.\n5. الالتزام بالاحترام المتبادل وتعليمات المشرفين.`;
+
+function getCompanyPolicy() {
+  return localStorage.getItem('hrpro_company_policy') || defaultPolicyText;
+}
+
+function saveCompanyPolicy() {
+  const txt = document.getElementById('admin-policy-input')?.value || '';
+  localStorage.setItem('hrpro_company_policy', txt);
+  renderPolicyAndSuggestions();
+  if (typeof saveAll === 'function') saveAll();
+  alert('تم حفظ وتحديث لائحة الشركة وتعليمات الأمان لجميع الموظفين بنجاح!');
+}
+
+function submitEmployeeSuggestion() {
+  const type = document.getElementById('sug-type')?.value || 'مقترح تطوير';
+  const sender = document.getElementById('sug-sender')?.value.trim() || 'موظف (سرّي / بدون اسم)';
+  const msg = document.getElementById('sug-message')?.value.trim();
+  if (!msg) return alert('يرجى كتابة نص المقترح أو الشكوى أولاً.');
+
+  suggestionsList.unshift({
+    id: Date.now(),
+    date: new Date().toISOString().slice(0, 10),
+    type,
+    sender,
+    msg,
+    status: 'جديد'
+  });
+
+  localStorage.setItem('hrpro_suggestions', JSON.stringify(suggestionsList));
+  document.getElementById('sug-message').value = '';
+  renderPolicyAndSuggestions();
+  if (typeof saveAll === 'function') saveAll();
+  alert('تم إرسال رسالتك إلى صندوق الإدارة بنجاح!');
+}
+
+function deleteSuggestion(idx) {
+  if (!confirm('حذف هذا المقترح؟')) return;
+  suggestionsList.splice(idx, 1);
+  localStorage.setItem('hrpro_suggestions', JSON.stringify(suggestionsList));
+  renderPolicyAndSuggestions();
+  if (typeof saveAll === 'function') saveAll();
+}
+
+function renderPolicyAndSuggestions() {
+  const policyText = getCompanyPolicy();
+  const essView = document.getElementById('ess-policy-display');
+  if (essView) essView.innerText = policyText;
+
+  const adminInput = document.getElementById('admin-policy-input');
+  if (adminInput && !adminInput.value) adminInput.value = policyText;
+
+  const tbody = document.getElementById('admin-suggestions-body');
+  if (tbody) {
+    tbody.innerHTML = suggestionsList.length ? suggestionsList.map((s, idx) => `
+      <tr>
+        <td>${s.date}</td>
+        <td><span class="badge-ok">${s.type}</span></td>
+        <td><strong>${s.sender}</strong></td>
+        <td style="white-space: normal; max-width: 300px;">${s.msg}</td>
+        <td><button class="btn btn-danger" style="padding:3px 8px;" onclick="deleteSuggestion(${idx})">🗑</button></td>
+      </tr>
+    `).join('') : '<tr><td colspan="5" style="text-align:center; color:#64748b;">لا توجد مقترحات أو شكاوى واردة حالياً</td></tr>';
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(renderPolicyAndSuggestions, 400);
+});
 
 function resetForNewCompany() {
   if (confirm("هل أنت متأكد من مسح كافة بيانات الموظفين والرواتب لبدء شركة جديدة؟")) {
@@ -3675,6 +3788,15 @@ if (b.securityCfg) {
     const curMode = localStorage.getItem('hrpro_current_mode') || b.securityCfg.defaultMode;
     if (typeof applyAccessMode === 'function') applyAccessMode(curMode);
   }
+}
+if (b.companyPolicy !== undefined) {
+  localStorage.setItem('hrpro_company_policy', b.companyPolicy);
+  if (typeof renderPolicyAndSuggestions === 'function') renderPolicyAndSuggestions();
+}
+if (b.suggestionsList) {
+  suggestionsList = b.suggestionsList;
+  localStorage.setItem('hrpro_suggestions', JSON.stringify(suggestionsList));
+  if (typeof renderPolicyAndSuggestions === 'function') renderPolicyAndSuggestions();
 }
 
 
