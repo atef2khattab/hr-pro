@@ -104,6 +104,8 @@
   </div>
 
       <div class="nav-group"><button class="nav-btn" onclick="openPage('p-home', this)" style="background:#0284c7; color:#fff; font-weight:bold;"><span>🏠 الرئيسية (واجهة المصنع)</span></button></div>
+<div class="nav-group"><button id="lang-switch-btn" class="nav-btn" onclick="toggleAppLanguage()" style="background:#334155; color:#fff; font-weight:bold; margin-top:4px;"><span>🌐 English (EN)</span></button></div>
+      
 <div class="nav-group"><button class="nav-btn" onclick="openPage('p-guide', this)" style="background:#0f766e; color:#fff; font-weight:bold; margin-top:4px;"><span>📖 دليل الاستخدام التفاعلي</span></button></div>
 
  <div class="nav-group">
@@ -2601,6 +2603,70 @@ function showGuideMockup(step) {
     ${item.wireframe}
   `;
 }
+// === محرك التحويل الفوري بين العربية والإنجليزية (AR / EN) ===
+let currentLang = localStorage.getItem('hrpro_lang') || 'ar';
+
+const arToEnDict = {
+  "الرئيسية (واجهة المصنع)": "Home (Company Dashboard)",
+  "📖 دليل الاستخدام التفاعلي": "📖 Interactive User Guide",
+  "لوحة القيادة والموظفين": "Dashboard & Employees",
+  "قاعدة بيانات الموظفين": "Employees Database",
+  "+ إضافة موظف جديد": "+ Add New Employee",
+  "الحضور والبصمة والإجازات": "Attendance, Biometrics & Leaves",
+  "سحب شيت البصمة (CSV)": "Import Biometric Sheet (CSV)",
+  "سجل الحضور والإجازات": "Attendance & Leaves Log",
+  "الرواتب والحركات المالية": "Payroll & Financial Actions",
+  "مسير الرواتب الشهري": "Monthly Payroll Sheet",
+  "المكافآت والجزاءات": "Bonuses & Deductions",
+  "التقارير والإحصائيات": "Reports & Analytics",
+  "التقرير التحليلي للفترة": "Period Analytical Report",
+  "تقرير التقييم السنوي": "Annual Evaluation Report",
+  "تقرير رصيد الإجازات": "Leave Balance Report",
+  "🎯 تقييم الأداء الشامل (KPIs)": "🎯 Performance Appraisal (KPIs)",
+  "🤝 التوظيف وتتبع المتقدمين (ATS)": "🤝 Recruitment & ATS",
+  "💳 السلف والأقساط الشهرية": "💳 Loans & Installments",
+  "📦 إدارة العُهد والأصول": "📦 Assets & Custody",
+  "🌴 إدارة الإجازات والأذونات": "🌴 Advanced Leaves & Permissions",
+  "🔔 مركز التنبيهات الذكية": "🔔 Smart Alerts Center",
+  "🧾 مفردات المرتب (Payslip)": "🧾 Employee Payslip",
+  "📈 لوحة التحليلات الإحصائية": "📈 HR Analytics Dashboard",
+  "👤 بوابة الخدمة الذاتية للموظف": "👤 Employee Self-Service (ESS)",
+  "📋 تقرير موقف مسوغات التعيين": "📋 Hiring Documents Status",
+  "🔒 وضع بوابة الموظف (قفل الإدارة)": "🔒 Employee Mode (Admin Lock)",
+  "🔒 تبديل الصلاحية / تغيير الرمز": "🔒 Switch Role / Change PIN",
+  "📥 تصدير Excel": "📥 Export Excel",
+  "🖨 طباعة الدليل": "🖨 Print Guide"
+};
+
+const enToArDict = Object.fromEntries(Object.entries(arToEnDict).map(([k, v]) => [v, k]));
+
+function toggleAppLanguage() {
+  currentLang = currentLang === 'ar' ? 'en' : 'ar';
+  localStorage.setItem('hrpro_lang', currentLang);
+  applyAppLanguage(currentLang);
+}
+
+function applyAppLanguage(lang) {
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+  document.documentElement.lang = lang;
+
+  const langBtn = document.getElementById('lang-switch-btn');
+  if (langBtn) langBtn.innerText = lang === 'en' ? '🌐 العربية (AR)' : '🌐 English (EN)';
+
+  const dict = lang === 'en' ? arToEnDict : enToArDict;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const trimmed = node.nodeValue.trim();
+    if (trimmed && dict[trimmed]) {
+      node.nodeValue = node.nodeValue.replace(trimmed, dict[trimmed]);
+    }
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (currentLang === 'en') setTimeout(() => applyAppLanguage('en'), 350);
+});
 
 function resetForNewCompany() {
   if (confirm("هل أنت متأكد من مسح كافة بيانات الموظفين والرواتب لبدء شركة جديدة؟")) {
