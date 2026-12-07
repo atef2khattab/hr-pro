@@ -2385,41 +2385,6 @@ function exportTableToExcel(tableBodyId, fileName) {
   link.click();
 }
 
-function toggleAdminLock() {
-  let adminPin = localStorage.getItem('hrpro_admin_pin');
-  let entryPin = localStorage.getItem('hrpro_entry_pin');
-
-  if (!adminPin) {
-    const p1 = prompt('1️⃣ عيّن رمز مرور (PIN) للإدارة الكاملة (مثال: 1234):');
-    if (!p1 || p1.trim().length < 4) return alert('يجب أن يكون الرمز 4 أحرف أو أرقام على الأقل.');
-    const p2 = prompt('2️⃣ عيّن رمز مرور (PIN) لمدخل البيانات (مثال: 1111) أو اتركه فارغاً لتخطيه:');
-    localStorage.setItem('hrpro_admin_pin', p1.trim());
-    if (p2 && p2.trim().length >= 4) localStorage.setItem('hrpro_entry_pin', p2.trim());
-    applyAccessMode('ess');
-    return alert('تم تفعيل نظام الصلاحيات! الشاشة الآن في وضع (بوابة الموظف).');
-  }
-
-  const choice = prompt(
-    'اختر وضع التشغيل:\n' +
-    '• اكتب رمز (الإدارة) لفتح النظام بالكامل\n' +
-    '• اكتب رمز (مدخل البيانات) لفتح شاشات الإدخال اليومي فقط\n' +
-    '• اكتب 0 للعودة إلى وضع (بوابة الموظف)'
-  );
-
-  if (choice === null) return;
-  if (choice.trim() === '0') {
-    applyAccessMode('ess');
-    alert('تم التبديل إلى وضع: بوابة الموظف فقط.');
-  } else if (choice.trim() === adminPin) {
-    applyAccessMode('admin');
-    alert('تم فتح وضع: الإدارة الكاملة بنجاح!');
-  } else if (entryPin && choice.trim() === entryPin) {
-    applyAccessMode('entry');
-    alert('تم فتح وضع: مدخل البيانات (الحضور والإجازات والجزاءات والمكافآت فقط).');
-  } else {
-    alert('رمز المرور غير صحيح!');
-  }
-}
 
 function toggleAdminLock() {
   let adminPin = localStorage.getItem('hrpro_admin_pin');
@@ -2517,11 +2482,19 @@ function applyAccessMode(mode) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlMode = urlParams.get('mode');
   const savedMode = localStorage.getItem('hrpro_current_mode');
-  if (savedMode && localStorage.getItem('hrpro_admin_pin')) {
+
+  if (urlMode === 'ess') {
+    setTimeout(() => applyAccessMode('ess'), 300);
+  } else if (urlMode === 'entry') {
+    setTimeout(() => applyAccessMode('entry'), 300);
+  } else if (savedMode && localStorage.getItem('hrpro_admin_pin')) {
     setTimeout(() => applyAccessMode(savedMode), 300);
   }
 });
+
 
 
 // === دالة عرض الكروكي التمثيلي التفاعلي في صفحة الدليل ===
