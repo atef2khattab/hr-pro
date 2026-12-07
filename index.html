@@ -2695,60 +2695,65 @@ function applyAppLanguage(lang) {
   const langBtn = document.getElementById('lang-switch-btn');
   if (langBtn) langBtn.innerHTML = isEn ? '<span>🌐 العربية (AR)</span>' : '<span>🌐 English (EN)</span>';
 
-  let dirStyle = document.getElementById('dynamic-lang-layout-style');
-  if (!dirStyle) {
-    dirStyle = document.createElement('style');
-    dirStyle.id = 'dynamic-lang-layout-style';
-    document.head.appendChild(dirStyle);
+  // إزالة أي CSS سابق كان يعطل فتح القائمة
+  const oldStyle = document.getElementById('dynamic-lang-layout-style');
+  if (oldStyle) oldStyle.remove();
+
+  // ضبط اتجاه الشريط العلوي بحيث يكون زر القائمة دائماً فوق القائمة في نفس الجانب
+  const topHeader = document.querySelector('header, .topbar, .top-bar');
+  if (topHeader) {
+    topHeader.style.direction = isEn ? 'ltr' : 'rtl';
+    topHeader.style.display = 'flex';
+    topHeader.style.justifyContent = 'space-between';
   }
 
-  dirStyle.innerHTML = isEn ? `
-    body { direction: ltr; text-align: left; }
-    header, .topbar, .top-bar { direction: ltr !important; display: flex !important; justify-content: space-between !important; }
-    #sidebar, .sidebar, aside {
-      right: auto !important;
-      left: 0 !important;
-      border-left: none !important;
-      border-right: 1px solid #1e293b !important;
-    }
-    #sidebar:not(.open):not(.active), .sidebar:not(.open):not(.active), aside:not(.open):not(.active) {
-      transform: translateX(-105%) !important;
-    }
-    #sidebar.open, #sidebar.active, .sidebar.open, .sidebar.active, aside.open, aside.active {
-      transform: translateX(0) !important;
-    }
-  ` : `
-    body { direction: rtl; text-align: right; }
-    header, .topbar, .top-bar { direction: rtl !important; display: flex !important; justify-content: space-between !important; }
-    #sidebar, .sidebar, aside {
-      left: auto !important;
-      right: 0 !important;
-    }
-    #sidebar:not(.open):not(.active), .sidebar:not(.open):not(.active), aside:not(.open):not(.active) {
-      transform: translateX(105%) !important;
-    }
-    #sidebar.open, #sidebar.active, .sidebar.open, .sidebar.active, aside.open, aside.active {
-      transform: translateX(0) !important;
-    }
-  `;
-
+  // ترجمة صريحة لزري القائمة والرئيسية في الشريط العلوي
   document.querySelectorAll('button').forEach(btn => {
     const txt = btn.innerText || '';
-    if (txt.includes('القائمة') || txt.includes('Menu') || txt.includes('الرئيسية') || txt.includes('Home')) {
-      const parentBox = btn.parentElement;
-      if (parentBox && parentBox.id !== 'sidebar' && !parentBox.classList.contains('nav-group')) {
-        parentBox.style.left = '';
-        parentBox.style.right = '';
-      }
-      if (txt.includes('القائمة') || txt.includes('Menu')) {
-        btn.innerHTML = isEn ? '☰ Menu' : '☰ القائمة';
-      }
-      if ((txt.includes('الرئيسية') || txt.includes('Home')) && !txt.includes('واجهة')) {
-        btn.innerHTML = isEn ? '🏠 Home' : '🏠 الرئيسية';
-      }
+    if (txt.includes('القائمة') || txt.includes('Menu')) {
+      btn.innerHTML = isEn ? '☰ Menu' : '☰ القائمة';
+    }
+    if ((txt.includes('الرئيسية') || txt.includes('Home')) && !txt.includes('واجهة')) {
+      btn.innerHTML = isEn ? '🏠 Home' : '🏠 الرئيسية';
     }
   });
 
+  // مزامنة موضع القائمة الجانبية (#sidebar) في الإنجليزية (يسار) والعربية (يمين) دون كسر فتحها وإغلاقها
+  const sb = document.getElementById('sidebar') || document.querySelector('.sidebar, aside');
+  if (sb) {
+    if (isEn) {
+      sb.style.right = 'auto';
+      // إذا كانت مغلقة حالياً نخفيها يساراً، وإذا كانت مفتوحة نظهرها يساراً
+      const isClosed = sb.style.right && sb.style.right.includes('-');
+      sb.style.left = isClosed ? '-300px' : '0px';
+    } else {
+      sb.style.left = 'auto';
+      const isClosed = sb.style.left && sb.style.left.includes('-');
+      sb.style.right = isClosed ? '-300px' : '0px';
+    }
+
+    // ربط مراقب ذكي يعكس الإزاحة تلقائياً كلما ضغطت على زر القائمة أو خارجها
+    if (!sb.dataset.langObserved) {
+      sb.dataset.langObserved = '1';
+      new MutationObserver(() => {
+        if (document.documentElement.lang === 'en') {
+          if (sb.style.right && sb.style.right !== 'auto') {
+            const val = sb.style.right;
+            sb.style.right = 'auto';
+            sb.style.left = val;
+          }
+        } else {
+          if (sb.style.left && sb.style.left !== 'auto') {
+            const val = sb.style.left;
+            sb.style.left = 'auto';
+            sb.style.right = val;
+          }
+        }
+      }).observe(sb, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+  }
+
+  // ترجمة باقي النصوص في الصفحة
   const dict = isEn ? arToEnDict : enToArDict;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
   let node;
@@ -2769,6 +2774,7 @@ function applyAppLanguage(lang) {
     }
   }
 }
+
 
 
 window.addEventListener('DOMContentLoaded', () => {
