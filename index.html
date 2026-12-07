@@ -2703,9 +2703,9 @@ function applyAppLanguage(lang) {
   }
 
   // ضبط اتجاه .mobile-bar و #sidebar.mobile-open بناءً على الكود الفعلي لملفك (السطر 77 و 89)
-  dirStyle.innerHTML = isEn ? `
+    dirStyle.innerHTML = isEn ? `
     body { direction: ltr; text-align: left; }
-    .mobile-bar { direction: ltr !important; }
+    .mobile-bar { direction: ltr !important; flex-direction: row-reverse !important; }
     .nav-btn, .sub-link, table, .gov-table td, .gov-table th { text-align: left !important; }
     aside#sidebar {
       right: auto !important;
@@ -2719,7 +2719,7 @@ function applyAppLanguage(lang) {
     }
   ` : `
     body { direction: rtl; text-align: right; }
-    .mobile-bar { direction: rtl !important; }
+    .mobile-bar { direction: rtl !important; flex-direction: row-reverse !important; }
     .nav-btn, .sub-link, table, .gov-table td, .gov-table th { text-align: right !important; }
     aside#sidebar {
       left: auto !important;
