@@ -528,6 +528,26 @@
           </label>
    
         </div>
+     <hr style="margin: 20px 0; border-color: #e2e8f0;">
+    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-right: 4px solid #dc2626; border-radius: 8px; padding: 15px;">
+      <h4 style="margin: 0 0 10px; color: #0f172a;">🔐 لوحة إدارة كلمات المرور والصلاحيات (خاصة بالإدارة فقط)</h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+        <div>
+          <label style="font-size: 12px; font-weight: bold; color: #166534;">👑 باسوورد الإدارة (يفتح النظام بالكامل):</label>
+          <input type="text" id="cfg-admin-pin" placeholder="افتراضي: 1234">
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold; color: #b45309;">📝 باسوورد مدخل البيانات (الإدخال اليومي):</label>
+          <input type="text" id="cfg-entry-pin" placeholder="افتراضي: 1111">
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold; color: #0369a1;">👤 باسوورد الموظفين (بوابة الموظف فقط):</label>
+          <input type="text" id="cfg-emp-pin" placeholder="افتراضي: 0000">
+        </div>
+      </div>
+      <button class="btn btn-primary" style="background: #dc2626;" onclick="saveAdminSecurityPins()">💾 حفظ وتحديث كلمات المرور</button>
+    </div>
+       
       </div>
     </div>
 <!-- صفحة دليل الاستخدام والكروكي التوضيحي -->
@@ -1213,11 +1233,8 @@ localStorage.setItem('hrpro_leaves', JSON.stringify(leavesList));
 
    const currentCode = localStorage.getItem('hrpro_client_code');
   if (currentCode) {
-                const securityCfg = {
-      adminPin: localStorage.getItem('hrpro_admin_pin') || '',
-      entryPin: localStorage.getItem('hrpro_entry_pin') || '',
-      defaultMode: localStorage.getItem('hrpro_default_mode') || 'ess'
-    };
+                    const securityCfg = getSecurityPins();
+
         const companyPolicy = getCompanyPolicy();
     saveDailyAttendance(currentCode, { cfg, emps, monthlyData, logs, kpis, atsList, loansList, assetsList, leavesList, securityCfg, companyPolicy, suggestionsList });
 
@@ -2386,114 +2403,146 @@ function exportTableToExcel(tableBodyId, fileName) {
 }
 
 
-function toggleAdminLock() {
-  let adminPin = localStorage.getItem('hrpro_admin_pin');
-  let entryPin = localStorage.getItem('hrpro_entry_pin');
+// === نظام الصلاحيات الذكي بواجهة إدخال نظيفة ولوحة تحكم للإدارة ===
+function getSecurityPins() {
+  return {
+    adminPin: localStorage.getItem('hrpro_admin_pin') || '1234',
+    entryPin: localStorage.getItem('hrpro_entry_pin') || '1111',
+    empPin: localStorage.getItem('hrpro_emp_pin') || '0000'
+  };
+}
 
-  if (!adminPin) {
-    const p1 = prompt('1️⃣ عيّن رمز مرور (PIN) للإدارة الكاملة (4 أرقام/أحرف على الأقل):');
-    if (!p1 || p1.trim().length < 4) return alert('يجب أن يكون الرمز 4 أحرف أو أرقام على الأقل.');
-    const p2 = prompt('2️⃣ عيّن رمز مرور (PIN) لمدخل البيانات (مثال: 1111) أو اتركه فارغاً:');
-    localStorage.setItem('hrpro_admin_pin', p1.trim());
-    if (p2 && p2.trim().length >= 4) localStorage.setItem('hrpro_entry_pin', p2.trim());
-    localStorage.setItem('hrpro_default_mode', 'ess');
-    applyAccessMode('ess');
-    if (typeof saveAll === 'function') saveAll();
-    return alert('تم تفعيل ومزامنة نظام الصلاحيات! الشاشة الآن في وضع (بوابة الموظف).');
+function openPinLoginModal() {
+  const modal = document.getElementById('pin-login-modal');
+  const inp = document.getElementById('pin-login-input');
+  if (modal && inp) {
+    inp.value = '';
+    modal.style.display = 'flex';
+    setTimeout(() => inp.focus(), 100);
   }
+}
 
-  const choice = prompt(
-    'اختر وضع التشغيل:\n' +
-    '• اكتب رمز (الإدارة) لفتح النظام بالكامل\n' +
-    '• اكتب رمز (مدخل البيانات) لفتح شاشات الإدخال اليومي فقط\n' +
-    '• اكتب 0 للعودة إلى وضع (بوابة الموظف)\n' +
-    '• اكتب 9 لتغيير رموز المرور (يتطلب رمز الإدارة)'
-  );
+function closePinLoginModal() {
+  const modal = document.getElementById('pin-login-modal');
+  if (modal) modal.style.display = 'none';
+}
 
-  if (choice === null) return;
-  const val = choice.trim();
+function verifyPinLogin() {
+  const val = (document.getElementById('pin-login-input')?.value || '').trim();
+  const pins = getSecurityPins();
 
-  if (val === '9') {
-    const checkOld = prompt('أدخل رمز الإدارة الحالي للتأكيد:');
-    if (checkOld !== adminPin) return alert('رمز الإدارة الحالي غير صحيح!');
-    const newP1 = prompt('أدخل رمز الإدارة الجديد (4 أحرف/أرقام على الأقل):');
-    if (!newP1 || newP1.trim().length < 4) return alert('رمز غير صالح.');
-    const newP2 = prompt('أدخل رمز مدخل البيانات الجديد (أو اتركه فارغاً لإلغائه):');
-    localStorage.setItem('hrpro_admin_pin', newP1.trim());
-    if (newP2 && newP2.trim().length >= 4) localStorage.setItem('hrpro_entry_pin', newP2.trim());
-    else localStorage.removeItem('hrpro_entry_pin');
-    if (typeof saveAll === 'function') saveAll();
-    return alert('تم تحديث رموز المرور وحفظها سحابياً بنجاح!');
-  }
-
-  if (val === '0') {
-    applyAccessMode('ess');
-    alert('تم التبديل إلى وضع: بوابة الموظف فقط.');
-  } else if (val === adminPin) {
+  if (val === pins.adminPin) {
+    sessionStorage.setItem('hrpro_session_mode', 'admin');
     applyAccessMode('admin');
-    alert('تم فتح وضع: الإدارة الكاملة بنجاح!');
-  } else if (entryPin && val === entryPin) {
+    closePinLoginModal();
+  } else if (val === pins.entryPin) {
+    sessionStorage.setItem('hrpro_session_mode', 'entry');
     applyAccessMode('entry');
-    alert('تم فتح وضع: مدخل البيانات (الحضور والإجازات والجزاءات والمكافآت فقط).');
+    closePinLoginModal();
+  } else if (val === pins.empPin) {
+    sessionStorage.setItem('hrpro_session_mode', 'ess');
+    applyAccessMode('ess');
+    closePinLoginModal();
   } else {
-    alert('رمز المرور غير صحيح!');
+    alert('كلمة المرور غير صحيحة!');
+    document.getElementById('pin-login-input').value = '';
+  }
+}
+
+function saveAdminSecurityPins() {
+  const aPin = document.getElementById('cfg-admin-pin')?.value.trim();
+  const ePin = document.getElementById('cfg-entry-pin')?.value.trim();
+  const mPin = document.getElementById('cfg-emp-pin')?.value.trim();
+
+  if (!aPin || aPin.length < 4) return alert('يجب أن يكون باسوورد الإدارة 4 أرقام أو أحرف على الأقل.');
+  if (!ePin || ePin.length < 4) return alert('يجب أن يكون باسوورد مدخل البيانات 4 أرقام أو أحرف على الأقل.');
+  if (!mPin || mPin.length < 4) return alert('يجب أن يكون باسوورد الموظفين 4 أرقام أو أحرف على الأقل.');
+  if (aPin === ePin || aPin === mPin || ePin === mPin) return alert('يجب أن تكون كلمات المرور الثلاث مختلفة عن بعضها!');
+
+  localStorage.setItem('hrpro_admin_pin', aPin);
+  localStorage.setItem('hrpro_entry_pin', ePin);
+  localStorage.setItem('hrpro_emp_pin', mPin);
+
+  if (typeof saveAll === 'function') saveAll();
+  alert('تم حفظ كلمات المرور الثلاث ومزامنتها سحابياً بنجاح!');
+}
+
+function loadAdminSecurityPinsUI() {
+  const pins = getSecurityPins();
+  if (document.getElementById('cfg-admin-pin')) document.getElementById('cfg-admin-pin').value = pins.adminPin;
+  if (document.getElementById('cfg-entry-pin')) document.getElementById('cfg-entry-pin').value = pins.entryPin;
+  if (document.getElementById('cfg-emp-pin')) document.getElementById('cfg-emp-pin').value = pins.empPin;
+}
+
+function toggleAdminLock() {
+  const cur = sessionStorage.getItem('hrpro_session_mode') || 'locked';
+  if (cur !== 'locked') {
+    if (confirm('هل تريد قفل القائمة وتسجيل الخروج من الصلاحية الحالية؟')) {
+      sessionStorage.setItem('hrpro_session_mode', 'locked');
+      applyAccessMode('locked');
+    }
+  } else {
+    openPinLoginModal();
   }
 }
 
 function applyAccessMode(mode) {
-  localStorage.setItem('hrpro_current_mode', mode);
   const allowedForEntry = [
-    'p-fingerprint', 'p-leaves', 'p-actions', 'p-assets', 
+    'p-fingerprint', 'p-leaves', 'p-actions', 'p-assets',
     'p-kpi', 'p-ats', 'p-docs-status', 'p-ess', 'p-guide'
   ];
+  const allowedForEmp = ['p-ess', 'p-guide'];
 
   document.querySelectorAll('.sub-link, .nav-btn').forEach(btn => {
-    if (btn.id === 'admin-lock-btn') return;
+    if (btn.id === 'admin-lock-btn' || btn.id === 'lang-switch-btn') return;
     const onclickAttr = btn.getAttribute('onclick') || '';
 
     if (mode === 'admin') {
       btn.style.display = '';
-    } else if (mode === 'ess') {
-      btn.style.display = onclickAttr.includes("'p-ess'") ? '' : 'none';
     } else if (mode === 'entry') {
-      const isAllowed = allowedForEntry.some(id => onclickAttr.includes(`'${id}'`)) || onclickAttr.includes('toggleAcc');
-      btn.style.display = isAllowed ? '' : 'none';
+      const ok = allowedForEntry.some(id => onclickAttr.includes(`'${id}'`)) || onclickAttr.includes('toggleAcc');
+      btn.style.display = ok ? '' : 'none';
+    } else if (mode === 'ess') {
+      const ok = allowedForEmp.some(id => onclickAttr.includes(`'${id}'`));
+      btn.style.display = ok ? '' : 'none';
+    } else {
+      btn.style.display = 'none';
     }
   });
 
   const lockBtn = document.getElementById('admin-lock-btn');
   if (lockBtn) {
     if (mode === 'admin') {
-      lockBtn.innerText = '🔒 تبديل الصلاحية / تغيير الرمز';
-      lockBtn.style.background = '#475569';
+      lockBtn.innerText = '🔓 الإدارة نشطة (قفل القائمة)';
+      lockBtn.style.background = '#16a34a';
     } else if (mode === 'entry') {
-      lockBtn.innerText = '📝 وضع مدخل البيانات (تبديل الصلاحية)';
+      lockBtn.innerText = '📝 مدخل البيانات (قفل القائمة)';
       lockBtn.style.background = '#d97706';
+    } else if (mode === 'ess') {
+      lockBtn.innerText = '👤 بوابة الموظف (قفل القائمة)';
+      lockBtn.style.background = '#0284c7';
     } else {
-      lockBtn.innerText = '🔓 وضع بوابة الموظف (فتح الصلاحية)';
+      lockBtn.innerText = '🔑 إدخال كلمة المرور لفتح القائمة';
       lockBtn.style.background = '#dc2626';
     }
   }
 
   if (typeof openPage === 'function') {
     if (mode === 'ess') openPage('p-ess', null);
-    if (mode === 'entry') openPage('p-leaves', null);
+    else if (mode === 'entry') openPage('p-leaves', null);
+    else if (mode === 'locked') {
+      openPage('p-ess', null);
+      openPinLoginModal();
+    }
   }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlMode = urlParams.get('mode');
-  const savedMode = localStorage.getItem('hrpro_current_mode');
-
-  if (urlMode === 'ess') {
-    setTimeout(() => applyAccessMode('ess'), 300);
-  } else if (urlMode === 'entry') {
-    setTimeout(() => applyAccessMode('entry'), 300);
-  } else if (savedMode && localStorage.getItem('hrpro_admin_pin')) {
-    setTimeout(() => applyAccessMode(savedMode), 300);
-  }
+  loadAdminSecurityPinsUI();
+  const savedSession = sessionStorage.getItem('hrpro_session_mode') || 'locked';
+  setTimeout(() => applyAccessMode(savedSession), 300);
 });
+
 
 
 
@@ -3757,11 +3806,12 @@ if (b.leavesList) { leavesList = b.leavesList; localStorage.setItem('hrpro_leave
 if (b.securityCfg) {
   if (b.securityCfg.adminPin) localStorage.setItem('hrpro_admin_pin', b.securityCfg.adminPin);
   if (b.securityCfg.entryPin) localStorage.setItem('hrpro_entry_pin', b.securityCfg.entryPin);
-  if (b.securityCfg.defaultMode) {
-    const curMode = localStorage.getItem('hrpro_current_mode') || b.securityCfg.defaultMode;
-    if (typeof applyAccessMode === 'function') applyAccessMode(curMode);
-  }
+  if (b.securityCfg.empPin) localStorage.setItem('hrpro_emp_pin', b.securityCfg.empPin);
+  if (typeof loadAdminSecurityPinsUI === 'function') loadAdminSecurityPinsUI();
+  const curMode = sessionStorage.getItem('hrpro_session_mode') || 'locked';
+  if (typeof applyAccessMode === 'function') applyAccessMode(curMode);
 }
+
 if (b.companyPolicy !== undefined) {
   localStorage.setItem('hrpro_company_policy', b.companyPolicy);
   if (typeof renderPolicyAndSuggestions === 'function') renderPolicyAndSuggestions();
@@ -3858,5 +3908,17 @@ window.addEventListener('DOMContentLoaded', () => {
 
 
 </script>
+<!-- نافذة إدخال كلمة المرور النظيفة -->
+<div id="pin-login-modal" class="no-print" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); z-index: 99999; align-items: center; justify-content: center; padding: 15px;">
+  <div style="background: #fff; padding: 24px; border-radius: 12px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);">
+    <h3 style="margin: 0 0 15px; color: #0f172a;">🔐 إدخال كلمة المرور</h3>
+    <input type="password" id="pin-login-input" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPinLogin()" style="width: 100%; text-align: center; font-size: 20px; letter-spacing: 6px; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; margin-bottom: 14px;">
+    <div style="display: flex; gap: 8px;">
+      <button class="btn btn-primary" style="flex: 1; padding: 10px; font-size: 15px;" onclick="verifyPinLogin()">دخول</button>
+      <button class="btn" style="background: #e2e8f0; color: #334155; padding: 10px;" onclick="closePinLoginModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
