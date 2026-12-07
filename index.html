@@ -2702,32 +2702,32 @@ function applyAppLanguage(lang) {
     document.head.appendChild(dirStyle);
   }
 
-  // الاعتماد على الاتجاه الطبيعي للمتصفح (RTL / LTR) دون عكس الـ header أو تعطيل إغلاق القائمة
+  // ضبط اتجاه .mobile-bar و #sidebar.mobile-open بناءً على الكود الفعلي لملفك (السطر 77 و 89)
   dirStyle.innerHTML = isEn ? `
     body { direction: ltr; text-align: left; }
-    #sidebar, .sidebar, aside {
+    .mobile-bar { direction: ltr !important; }
+    .nav-btn, .sub-link, table, .gov-table td, .gov-table th { text-align: left !important; }
+    aside#sidebar {
       right: auto !important;
-      left: 0 !important;
+      left: -280px !important;
       border-left: none !important;
       border-right: 1px solid #1e293b !important;
+      transition: left 0.3s ease !important;
     }
-    #sidebar.closed, #sidebar.collapsed, #sidebar.hidden,
-    .sidebar.closed, .sidebar.collapsed, .sidebar.hidden,
-    aside.closed, aside.collapsed, aside.hidden {
-      left: -300px !important;
-      display: none !important;
+    aside#sidebar.mobile-open {
+      left: 0 !important;
     }
   ` : `
     body { direction: rtl; text-align: right; }
-    #sidebar, .sidebar, aside {
+    .mobile-bar { direction: rtl !important; }
+    .nav-btn, .sub-link, table, .gov-table td, .gov-table th { text-align: right !important; }
+    aside#sidebar {
       left: auto !important;
-      right: 0 !important;
+      right: -280px !important;
+      transition: right 0.3s ease !important;
     }
-    #sidebar.closed, #sidebar.collapsed, #sidebar.hidden,
-    .sidebar.closed, .sidebar.collapsed, .sidebar.hidden,
-    aside.closed, aside.collapsed, aside.hidden {
-      right: -300px !important;
-      display: none !important;
+    aside#sidebar.mobile-open {
+      right: 0 !important;
     }
   `;
 
