@@ -2491,11 +2491,20 @@ function applyAccessMode(mode) {
     'p-fingerprint', 'p-leaves', 'p-actions', 'p-assets',
     'p-kpi', 'p-ats', 'p-docs-status', 'p-ess', 'p-guide'
   ];
-    const allowedForEmp = ['p-ess'];
+  const allowedForEmp = ['p-ess'];
 
+  document.querySelectorAll('.sub-menu').forEach(menu => {
+    if (mode === 'ess' || mode === 'locked') {
+      menu.style.display = 'block';
+      menu.classList.add('open');
+    }
+  });
 
   document.querySelectorAll('.sub-link, .nav-btn').forEach(btn => {
-    if (btn.id === 'admin-lock-btn' || btn.id === 'lang-switch-btn') return;
+    if (btn.id === 'admin-lock-btn' || btn.id === 'lang-switch-btn') {
+      btn.style.display = '';
+      return;
+    }
     const onclickAttr = btn.getAttribute('onclick') || '';
 
     if (mode === 'admin') {
@@ -2503,13 +2512,12 @@ function applyAccessMode(mode) {
     } else if (mode === 'entry') {
       const ok = allowedForEntry.some(id => onclickAttr.includes(`'${id}'`)) || onclickAttr.includes('toggleAcc');
       btn.style.display = ok ? '' : 'none';
-    } else if (mode === 'ess') {
+    } else if (mode === 'ess' || mode === 'locked') {
       const ok = allowedForEmp.some(id => onclickAttr.includes(`'${id}'`));
       btn.style.display = ok ? '' : 'none';
-    } else {
-      btn.style.display = 'none';
     }
   });
+
 
   const lockBtn = document.getElementById('admin-lock-btn');
   if (lockBtn) {
