@@ -2702,41 +2702,34 @@ function applyAppLanguage(lang) {
     document.head.appendChild(dirStyle);
   }
 
-  // ضبط اتجاه الشريط العلوي والقائمة الجانبية بدقة في الحالتين
+  // الاعتماد على الاتجاه الطبيعي للمتصفح (RTL / LTR) دون عكس الـ header أو تعطيل إغلاق القائمة
   dirStyle.innerHTML = isEn ? `
     body { direction: ltr; text-align: left; }
-    header, .topbar, .top-bar {
-      display: flex !important;
-      flex-direction: row-reverse !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-    }
     #sidebar, .sidebar, aside {
       right: auto !important;
       left: 0 !important;
       border-left: none !important;
       border-right: 1px solid #1e293b !important;
     }
+    #sidebar.closed, #sidebar.collapsed, #sidebar.hidden,
+    .sidebar.closed, .sidebar.collapsed, .sidebar.hidden,
+    aside.closed, aside.collapsed, aside.hidden {
+      left: -300px !important;
+      display: none !important;
+    }
   ` : `
     body { direction: rtl; text-align: right; }
-    header, .topbar, .top-bar {
-      display: flex !important;
-      flex-direction: row !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-    }
     #sidebar, .sidebar, aside {
       left: auto !important;
       right: 0 !important;
     }
+    #sidebar.closed, #sidebar.collapsed, #sidebar.hidden,
+    .sidebar.closed, .sidebar.collapsed, .sidebar.hidden,
+    aside.closed, aside.collapsed, aside.hidden {
+      right: -300px !important;
+      display: none !important;
+    }
   `;
-
-  // تنظيف أي إزاحة يدوية سابقة على القائمة الجانبية لتعمل بالـ CSS الطبيعي
-  const sb = document.getElementById('sidebar') || document.querySelector('.sidebar, aside');
-  if (sb) {
-    sb.style.left = '';
-    sb.style.right = '';
-  }
 
   // ترجمة صريحة لزري القائمة والرئيسية في الشريط العلوي
   document.querySelectorAll('button').forEach(btn => {
@@ -2770,6 +2763,7 @@ function applyAppLanguage(lang) {
     }
   }
 }
+
 
 
 
