@@ -2491,7 +2491,8 @@ function applyAccessMode(mode) {
     'p-fingerprint', 'p-leaves', 'p-actions', 'p-assets',
     'p-kpi', 'p-ats', 'p-docs-status', 'p-ess', 'p-guide'
   ];
-  const allowedForEmp = ['p-ess', 'p-guide'];
+    const allowedForEmp = ['p-ess'];
+
 
   document.querySelectorAll('.sub-link, .nav-btn').forEach(btn => {
     if (btn.id === 'admin-lock-btn' || btn.id === 'lang-switch-btn') return;
