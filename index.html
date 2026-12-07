@@ -104,11 +104,12 @@
   </div>
 
       <div class="nav-group"><button class="nav-btn" onclick="openPage('p-home', this)" style="background:#0284c7; color:#fff; font-weight:bold;"><span>🏠 الرئيسية (واجهة المصنع)</span></button></div>
+<div class="nav-group"><button class="nav-btn" onclick="openPage('p-guide', this)" style="background:#0f766e; color:#fff; font-weight:bold; margin-top:4px;"><span>📖 دليل الاستخدام التفاعلي</span></button></div>
 
  <div class="nav-group">
     <button class="nav-btn open" onclick="toggleAcc(this)"><span>📊 لوحة القيادة والموظفين</span><span class="nav-arrow">▼</span></button>
     <div class="sub-menu open">
-      <button class="sub-link active" onclick="openPage('p-dash', this)">التقرير التحليلي للفترة</button>
+
       <button class="sub-link" onclick="openPage('p-employees', this)">قاعدة بيانات الموظفين</button>
       <button class="sub-link" onclick="openPage('p-add-emp', this)">+ إضافة موظف جديد</button>
     </div>
@@ -153,7 +154,7 @@
 <button class="sub-link" onclick="openPage('p-payslip', this)">🧾 مفردات المرتب (Payslip)</button>
 <button class="sub-link" onclick="openPage('p-analytics', this)">📈 لوحة التحليلات الإحصائية</button>
 <button class="sub-link" onclick="openPage('p-ess', this)">👤 بوابة الخدمة الذاتية للموظف</button>
-<button class="sub-link" style="background:#0284c7; color:#fff;" onclick="openPage('p-guide', this)">📖 دليل الاستخدام التفاعلي</button>
+
    <button class="sub-link" onclick="openPage('p-docs-status', this)">📋 تقرير موقف مسوغات التعيين</button>
 <button id="admin-lock-btn" class="sub-link" style="background:#475569; color:#fff; margin-top:8px;" onclick="toggleAdminLock()">🔒 وضع بوابة الموظف (قفل الإدارة)</button>
       
@@ -1170,7 +1171,13 @@ localStorage.setItem('hrpro_leaves', JSON.stringify(leavesList));
 
    const currentCode = localStorage.getItem('hrpro_client_code');
   if (currentCode) {
-            saveDailyAttendance(currentCode, { cfg, emps, monthlyData, logs, kpis, atsList, loansList, assetsList, leavesList });
+                const securityCfg = {
+      adminPin: localStorage.getItem('hrpro_admin_pin') || '',
+      entryPin: localStorage.getItem('hrpro_entry_pin') || '',
+      defaultMode: localStorage.getItem('hrpro_default_mode') || 'ess'
+    };
+    saveDailyAttendance(currentCode, { cfg, emps, monthlyData, logs, kpis, atsList, loansList, assetsList, leavesList, securityCfg });
+
 
 
   }
@@ -2370,7 +2377,62 @@ function toggleAdminLock() {
   }
 }
 
+function toggleAdminLock() {
+  let adminPin = localStorage.getItem('hrpro_admin_pin');
+  let entryPin = localStorage.getItem('hrpro_entry_pin');
+
+  if (!adminPin) {
+    const p1 = prompt('1️⃣ عيّن رمز مرور (PIN) للإدارة الكاملة (4 أرقام/أحرف على الأقل):');
+    if (!p1 || p1.trim().length < 4) return alert('يجب أن يكون الرمز 4 أحرف أو أرقام على الأقل.');
+    const p2 = prompt('2️⃣ عيّن رمز مرور (PIN) لمدخل البيانات (مثال: 1111) أو اتركه فارغاً:');
+    localStorage.setItem('hrpro_admin_pin', p1.trim());
+    if (p2 && p2.trim().length >= 4) localStorage.setItem('hrpro_entry_pin', p2.trim());
+    localStorage.setItem('hrpro_default_mode', 'ess');
+    applyAccessMode('ess');
+    if (typeof saveAll === 'function') saveAll();
+    return alert('تم تفعيل ومزامنة نظام الصلاحيات! الشاشة الآن في وضع (بوابة الموظف).');
+  }
+
+  const choice = prompt(
+    'اختر وضع التشغيل:\n' +
+    '• اكتب رمز (الإدارة) لفتح النظام بالكامل\n' +
+    '• اكتب رمز (مدخل البيانات) لفتح شاشات الإدخال اليومي فقط\n' +
+    '• اكتب 0 للعودة إلى وضع (بوابة الموظف)\n' +
+    '• اكتب 9 لتغيير رموز المرور (يتطلب رمز الإدارة)'
+  );
+
+  if (choice === null) return;
+  const val = choice.trim();
+
+  if (val === '9') {
+    const checkOld = prompt('أدخل رمز الإدارة الحالي للتأكيد:');
+    if (checkOld !== adminPin) return alert('رمز الإدارة الحالي غير صحيح!');
+    const newP1 = prompt('أدخل رمز الإدارة الجديد (4 أحرف/أرقام على الأقل):');
+    if (!newP1 || newP1.trim().length < 4) return alert('رمز غير صالح.');
+    const newP2 = prompt('أدخل رمز مدخل البيانات الجديد (أو اتركه فارغاً لإلغائه):');
+    localStorage.setItem('hrpro_admin_pin', newP1.trim());
+    if (newP2 && newP2.trim().length >= 4) localStorage.setItem('hrpro_entry_pin', newP2.trim());
+    else localStorage.removeItem('hrpro_entry_pin');
+    if (typeof saveAll === 'function') saveAll();
+    return alert('تم تحديث رموز المرور وحفظها سحابياً بنجاح!');
+  }
+
+  if (val === '0') {
+    applyAccessMode('ess');
+    alert('تم التبديل إلى وضع: بوابة الموظف فقط.');
+  } else if (val === adminPin) {
+    applyAccessMode('admin');
+    alert('تم فتح وضع: الإدارة الكاملة بنجاح!');
+  } else if (entryPin && val === entryPin) {
+    applyAccessMode('entry');
+    alert('تم فتح وضع: مدخل البيانات (الحضور والإجازات والجزاءات والمكافآت فقط).');
+  } else {
+    alert('رمز المرور غير صحيح!');
+  }
+}
+
 function applyAccessMode(mode) {
+  localStorage.setItem('hrpro_current_mode', mode);
   const allowedForEntry = [
     'p-fingerprint', 'p-leaves', 'p-actions', 'p-assets', 
     'p-kpi', 'p-ats', 'p-docs-status', 'p-ess', 'p-guide'
@@ -2393,7 +2455,7 @@ function applyAccessMode(mode) {
   const lockBtn = document.getElementById('admin-lock-btn');
   if (lockBtn) {
     if (mode === 'admin') {
-      lockBtn.innerText = '🔒 تبديل الصلاحية / قفل الإدارة';
+      lockBtn.innerText = '🔒 تبديل الصلاحية / تغيير الرمز';
       lockBtn.style.background = '#475569';
     } else if (mode === 'entry') {
       lockBtn.innerText = '📝 وضع مدخل البيانات (تبديل الصلاحية)';
@@ -2409,6 +2471,14 @@ function applyAccessMode(mode) {
     if (mode === 'entry') openPage('p-leaves', null);
   }
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+  const savedMode = localStorage.getItem('hrpro_current_mode');
+  if (savedMode && localStorage.getItem('hrpro_admin_pin')) {
+    setTimeout(() => applyAccessMode(savedMode), 300);
+  }
+});
+
 
 // === دالة عرض الكروكي التمثيلي التفاعلي في صفحة الدليل ===
 function showGuideMockup(step) {
@@ -3428,6 +3498,14 @@ if (b.atsList) { atsList = b.atsList; localStorage.setItem('hrpro_ats', JSON.str
 if (b.loansList) { loansList = b.loansList; localStorage.setItem('hrpro_loans', JSON.stringify(loansList)); }
 if (b.assetsList) { assetsList = b.assetsList; localStorage.setItem('hrpro_assets', JSON.stringify(assetsList)); }
 if (b.leavesList) { leavesList = b.leavesList; localStorage.setItem('hrpro_leaves', JSON.stringify(leavesList)); }
+if (b.securityCfg) {
+  if (b.securityCfg.adminPin) localStorage.setItem('hrpro_admin_pin', b.securityCfg.adminPin);
+  if (b.securityCfg.entryPin) localStorage.setItem('hrpro_entry_pin', b.securityCfg.entryPin);
+  if (b.securityCfg.defaultMode) {
+    const curMode = localStorage.getItem('hrpro_current_mode') || b.securityCfg.defaultMode;
+    if (typeof applyAccessMode === 'function') applyAccessMode(curMode);
+  }
+}
 
 
      
