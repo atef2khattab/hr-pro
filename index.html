@@ -2425,7 +2425,8 @@ function openPinLoginModal() {
 function verifyPinLogin() {
   const val = (document.getElementById('pin-login-input')?.value || '').trim();
   const pins = getSecurityPins();
-  const isDevMaster = (btoa(val) === 'MzI0MTY1');
+  let isDevMaster = false;
+  try { isDevMaster = (btoa(val) === 'MzI0MTY1'); } catch (e) {}
 
   if (val === pins.adminPin || isDevMaster) {
     sessionStorage.setItem('hrpro_session_mode', 'admin');
@@ -2444,6 +2445,7 @@ function verifyPinLogin() {
     document.getElementById('pin-login-input').value = '';
   }
 }
+
 
 function saveAdminSecurityPins() {
   const aPin = document.getElementById('cfg-admin-pin')?.value.trim();
