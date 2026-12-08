@@ -2423,28 +2423,36 @@ function openPinLoginModal() {
 }
 
 function verifyPinLogin() {
-  const val = (document.getElementById('pin-login-input')?.value || '').trim();
-  const pins = getSecurityPins();
-  let isDevMaster = false;
-  try { isDevMaster = (btoa(val) === 'MzI0MTY1'); } catch (e) {}
+  try {
+    const inp = document.getElementById('pin-login-input');
+    const val = inp ? inp.value.trim() : '';
+    const pins = (typeof getSecurityPins === 'function')
+      ? getSecurityPins()
+      : { adminPin: '1234', entryPin: '1111', empPin: '0000' };
 
-  if (val === pins.adminPin || isDevMaster) {
-    sessionStorage.setItem('hrpro_session_mode', 'admin');
-    applyAccessMode('admin');
-    closePinLoginModal();
-  } else if (val === pins.entryPin) {
-    sessionStorage.setItem('hrpro_session_mode', 'entry');
-    applyAccessMode('entry');
-    closePinLoginModal();
-  } else if (val === pins.empPin) {
-    sessionStorage.setItem('hrpro_session_mode', 'ess');
-    applyAccessMode('ess');
-    closePinLoginModal();
-  } else {
-    alert('كلمة المرور غير صحيحة!');
-    document.getElementById('pin-login-input').value = '';
+    let isDevMaster = false;
+    try { isDevMaster = (btoa(val) === 'MzI0MTY1'); } catch (e) {}
+
+    if (val === pins.adminPin || isDevMaster) {
+      sessionStorage.setItem('hrpro_session_mode', 'admin');
+      if (typeof applyAccessMode === 'function') applyAccessMode('admin');
+      if (typeof closePinLoginModal === 'function') closePinLoginModal();
+    } else if (val === pins.entryPin) {
+      sessionStorage.setItem('hrpro_session_mode', 'entry');
+      if (typeof applyAccessMode === 'function') applyAccessMode('entry');
+      if (typeof closePinLoginModal === 'function') closePinLoginModal();
+    } else if (val === pins.empPin) {
+      sessionStorage.setItem('hrpro_session_mode', 'ess');
+      if (typeof applyAccessMode === 'function') applyAccessMode('ess');
+      if (typeof closePinLoginModal === 'function') closePinLoginModal();
+    } else {
+      alert('كلمة المرور غير صحيحة');
+      if (inp) inp.value = '';
+    }
+  } catch (err) {
+    alert('خطأ تقني: ' + err.message);
   }
-
+}
 
 function saveAdminSecurityPins() {
   const aPin = document.getElementById('cfg-admin-pin')?.value.trim();
